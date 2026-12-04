@@ -8,6 +8,7 @@ describe("Result helpers", () => {
 
   test("err creates error result", () => {
     const error = new Error("oops");
+
     expect(err(error)).toEqual({ ok: false, error });
   });
 });

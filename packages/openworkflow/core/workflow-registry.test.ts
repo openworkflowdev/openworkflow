@@ -28,6 +28,7 @@ describe("WorkflowRegistry", () => {
       const versioned = createMockWorkflow("email", "v1");
       registry.register(named);
       registry.register(versioned);
+
       expect(registry.get("email@v1", null)).toBe(named);
       expect(registry.get("email", "v1")).toBe(versioned);
     });
@@ -130,12 +131,14 @@ describe("WorkflowRegistry", () => {
       registry.register(c);
 
       const all = registry.getAll();
+
       expect(all).toHaveLength(3);
       expect(all).toEqual(expect.arrayContaining([a, b, c]));
     });
 
     test("returns empty array when none registered", () => {
       const registry = new WorkflowRegistry();
+
       expect(registry.getAll()).toEqual([]);
     });
   });

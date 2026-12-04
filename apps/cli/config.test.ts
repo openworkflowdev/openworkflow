@@ -11,6 +11,7 @@ describe("defineConfig", () => {
     const backend = {} as Backend; // Mock backend for testing
     const config = { backend };
     const result = defineConfig(config);
+
     expect(result).toBe(config);
   });
 });
@@ -56,6 +57,7 @@ describe("loadConfig", () => {
     fs.writeFileSync(filePath, content);
 
     const { config, configFile } = await loadConfig(tmpDir);
+
     expect(config).toHaveProperty("name", expectedName);
     expect(configFile).toContain(filename);
   });
@@ -92,6 +94,7 @@ describe("loadConfig", () => {
 
   test("returns empty config object when no config file is found", async () => {
     const { config, configFile } = await loadConfig(tmpDir);
+
     expect(config).toEqual({});
     expect(configFile).toBeUndefined();
   });
@@ -104,6 +107,7 @@ describe("loadConfig", () => {
     );
 
     const { config } = await loadConfig(tmpDir);
+
     expect(config).toHaveProperty("name", "fallback");
   });
 
@@ -115,6 +119,7 @@ describe("loadConfig", () => {
 
       process.chdir(tmpDir);
       const { config, configFile } = await loadConfig();
+
       expect(config).toHaveProperty("name", "cwd");
       expect(configFile).toContain("openworkflow.config.js");
     } finally {
@@ -131,6 +136,7 @@ describe("loadConfig", () => {
       "src/openworkflow.config.js",
       tmpDir,
     );
+
     expect(config).toHaveProperty("name", "explicit");
     expect(configFile).toBe(filePath);
   });
@@ -143,6 +149,7 @@ describe("loadConfig", () => {
       "src/openworkflow.config.js",
       tmpDir,
     );
+
     expect(config).toEqual({});
     expect(configFile).toBeUndefined();
   });

@@ -14,6 +14,7 @@ describe("encodeCursor", () => {
       id: "abc123",
     };
     const encoded = encodeCursor(cursor);
+
     expect(encoded).toBeTypeOf("string");
     expect(encoded).toBe(
       Buffer.from(
@@ -34,6 +35,7 @@ describe("encodeCursor", () => {
     const decoded = Buffer.from(encoded, "base64").toString("utf8");
     // safety: the payload was just produced by encodeCursor from this test fixture.
     const parsed = JSON.parse(decoded) as { createdAt: string; id: string };
+
     expect(parsed.createdAt).toBe("2026-01-15T12:34:56.789Z");
     expect(parsed.id).toBe("abc123");
   });
@@ -43,11 +45,13 @@ describe("encodeCursor", () => {
       createdAt: new Date("2026-01-15T12:34:56.789Z"),
       id: "abc123",
     };
+
     expect(encodeCursor(cursor)).toBe(encodeCursor(cursor));
   });
 
   test("produces different outputs for different ids", () => {
     const createdAt = new Date("2026-01-15T12:34:56.789Z");
+
     expect(encodeCursor({ createdAt, id: "a" })).not.toBe(
       encodeCursor({ createdAt, id: "b" }),
     );
@@ -55,6 +59,7 @@ describe("encodeCursor", () => {
 
   test("produces different outputs for different timestamps", () => {
     const id = "abc123";
+
     expect(
       encodeCursor({ createdAt: new Date("2026-01-15T12:34:56.789Z"), id }),
     ).not.toBe(
@@ -71,6 +76,7 @@ describe("encodeCursor", () => {
     const encoded = encodeCursor(cursor);
     const decoded = Buffer.from(encoded, "base64").toString("utf8");
     const parsed: unknown = JSON.parse(decoded);
+
     expect(parsed).toEqual({
       createdAt: "2026-01-15T12:34:56.789Z",
       id: "abc123",
@@ -89,6 +95,7 @@ describe("encodeCursor", () => {
     };
     const encoded = encodeCursor(cursor);
     const decoded = decodeCursor(encoded);
+
     expect(decoded.id).toBe(id);
   });
 });
@@ -101,6 +108,7 @@ describe("decodeCursor", () => {
     };
     const encoded = encodeCursor(original);
     const decoded = decodeCursor(encoded);
+
     expect(decoded.createdAt).toBeInstanceOf(Date);
     expect(decoded.createdAt.getTime()).toBe(original.createdAt.getTime());
     expect(decoded.id).toBe(original.id);
@@ -112,6 +120,7 @@ describe("decodeCursor", () => {
       id: "abc123",
     });
     const decoded = decodeCursor(encoded);
+
     expect(decoded.createdAt).toBeInstanceOf(Date);
   });
 
@@ -119,6 +128,7 @@ describe("decodeCursor", () => {
     const createdAt = new Date("2026-01-15T12:34:56.789Z");
     const encoded = encodeCursor({ createdAt, id: "abc123" });
     const decoded = decodeCursor(encoded);
+
     expect(decoded.createdAt.getMilliseconds()).toBe(789);
     expect(decoded.createdAt.toISOString()).toBe("2026-01-15T12:34:56.789Z");
   });
@@ -148,11 +158,13 @@ describe("decodeCursor", () => {
     },
   ])("rejects malformed cursor payload %j", (payload) => {
     const encoded = Buffer.from(JSON.stringify(payload)).toString("base64");
+
     expect(() => decodeCursor(encoded)).toThrow("Invalid cursor payload");
   });
 
   test("throws on base64 of invalid JSON", () => {
     const encoded = Buffer.from("not json at all").toString("base64");
+
     expect(() => decodeCursor(encoded)).toThrow();
   });
 });
@@ -160,6 +172,7 @@ describe("decodeCursor", () => {
 describe("encodeCursor / decodeCursor round-trip", () => {
   test.each([null, 0, 1])("preserves step index %s", (stepIndex) => {
     const cursor = { createdAt: new Date(0), stepIndex, id: "step" };
+
     expect(decodeCursor(encodeCursor(cursor))).toEqual(cursor);
   });
 
@@ -177,6 +190,7 @@ describe("encodeCursor / decodeCursor round-trip", () => {
 
     for (const original of cases) {
       const decoded = decodeCursor(encodeCursor(original));
+
       expect(decoded.createdAt.getTime()).toBe(original.createdAt.getTime());
       expect(decoded.id).toBe(original.id);
     }
@@ -195,12 +209,14 @@ describe("decodeListCursor", () => {
 
   test("decodes the after cursor when only after is set", () => {
     const decoded = decodeListCursor({ after: encodeCursor(cursor) });
+
     expect(decoded?.id).toBe(cursor.id);
     expect(decoded?.createdAt.getTime()).toBe(cursor.createdAt.getTime());
   });
 
   test("decodes the before cursor when only before is set", () => {
     const decoded = decodeListCursor({ before: encodeCursor(cursor) });
+
     expect(decoded?.id).toBe(cursor.id);
     expect(decoded?.createdAt.getTime()).toBe(cursor.createdAt.getTime());
   });
@@ -214,6 +230,7 @@ describe("decodeListCursor", () => {
       createdAt: new Date("2026-01-01T00:00:00.000Z"),
       id: "before",
     };
+
     expect(() =>
       decodeListCursor({
         after: encodeCursor(afterCursor),
@@ -247,6 +264,7 @@ describe("buildPaginatedResponse", () => {
   test("returns all rows when under the limit with no cursors", () => {
     const rows = [makeRow(0), makeRow(1)];
     const response = buildPaginatedResponse(rows, 10, false, false);
+
     expect(response.data).toEqual(rows);
     expect(response.pagination).toEqual({ next: null, prev: null });
   });
@@ -254,6 +272,7 @@ describe("buildPaginatedResponse", () => {
   test("trims the trailing overflow row and exposes a next cursor", () => {
     const rows = [makeRow(0), makeRow(1), makeRow(2)];
     const response = buildPaginatedResponse(rows, 2, false, false);
+
     expect(response.data).toEqual([makeRow(0), makeRow(1)]);
     expect(response.pagination.next).toBe(encodeCursor(makeRow(1)));
     expect(response.pagination.prev).toBeNull();
@@ -262,6 +281,7 @@ describe("buildPaginatedResponse", () => {
   test("exposes a prev cursor when hasAfter but no overflow", () => {
     const rows = [makeRow(0), makeRow(1)];
     const response = buildPaginatedResponse(rows, 5, true, false);
+
     expect(response.data).toEqual(rows);
     expect(response.pagination.next).toBeNull();
     expect(response.pagination.prev).toBe(encodeCursor(makeRow(0)));
@@ -270,6 +290,7 @@ describe("buildPaginatedResponse", () => {
   test("exposes both cursors on a middle page with overflow and hasAfter", () => {
     const rows = [makeRow(0), makeRow(1), makeRow(2)];
     const response = buildPaginatedResponse(rows, 2, true, false);
+
     expect(response.data).toEqual([makeRow(0), makeRow(1)]);
     expect(response.pagination.next).toBe(encodeCursor(makeRow(1)));
     expect(response.pagination.prev).toBe(encodeCursor(makeRow(0)));
@@ -278,6 +299,7 @@ describe("buildPaginatedResponse", () => {
   test("reverses rows when hasBefore is true and always exposes next", () => {
     const rows = [makeRow(2), makeRow(1), makeRow(0)];
     const response = buildPaginatedResponse(rows, 5, false, true);
+
     expect(response.data).toEqual([makeRow(0), makeRow(1), makeRow(2)]);
     expect(response.pagination.next).toBe(encodeCursor(makeRow(2)));
     expect(response.pagination.prev).toBeNull();
@@ -289,6 +311,7 @@ describe("buildPaginatedResponse", () => {
     // window, and the next-row's cursor becomes `prev` for a further jump back.
     const rows = [makeRow(3), makeRow(2), makeRow(1), makeRow(0)];
     const response = buildPaginatedResponse(rows, 3, false, true);
+
     expect(response.data).toEqual([makeRow(1), makeRow(2), makeRow(3)]);
     expect(response.pagination.next).toBe(encodeCursor(makeRow(3)));
     expect(response.pagination.prev).toBe(encodeCursor(makeRow(1)));
@@ -296,6 +319,7 @@ describe("buildPaginatedResponse", () => {
 
   test("returns empty pagination cursors for an empty page", () => {
     const response = buildPaginatedResponse<Cursor>([], 10, false, false);
+
     expect(response.data).toEqual([]);
     expect(response.pagination).toEqual({ next: null, prev: null });
   });
@@ -304,6 +328,7 @@ describe("buildPaginatedResponse", () => {
     const rows = [makeRow(0), makeRow(1), makeRow(2)];
     const snapshot = [...rows];
     buildPaginatedResponse(rows, 5, false, true);
+
     expect(rows).toEqual(snapshot);
   });
 });

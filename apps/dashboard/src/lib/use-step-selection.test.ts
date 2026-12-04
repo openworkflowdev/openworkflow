@@ -18,18 +18,21 @@ describe("useStepSelection", () => {
         { id: "last", status: "completed" },
       ] satisfies SelectableStep[],
     });
+
     expect(result.current[0]).toBe("failed");
 
     rerender([
       { id: "running", status: "running" },
       { id: "last", status: "completed" },
     ]);
+
     expect(result.current[0]).toBe("running");
 
     rerender([
       { id: "first", status: "completed" },
       { id: "last", status: "completed" },
     ]);
+
     expect(result.current[0]).toBe("last");
   });
 
@@ -46,6 +49,7 @@ describe("useStepSelection", () => {
     });
 
     rerender([...steps, { id: "new-failure", status: "failed" }]);
+
     expect(result.current[0]).toBe("first");
   });
 
@@ -64,13 +68,16 @@ describe("useStepSelection", () => {
     committedSelections.length = 0;
 
     rerender([{ id: "page-two", status: "running" }]);
+
     expect(committedSelections).toEqual(["page-two"]);
 
     committedSelections.length = 0;
     rerender([]);
+
     expect(committedSelections).toEqual([null]);
 
     rerender([{ id: "page-three", status: "completed" }]);
+
     expect(result.current[0]).toBe("page-three");
   });
 
@@ -84,6 +91,7 @@ describe("useStepSelection", () => {
       { id: "old", status: "failed" },
       { id: "replacement", status: "completed" },
     ]);
+
     expect(result.current[0]).toBe("replacement");
   });
 });

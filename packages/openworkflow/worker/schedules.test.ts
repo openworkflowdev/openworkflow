@@ -35,10 +35,12 @@ describe("worker scheduling", () => {
           const reportPage = await backend.listWorkflowRuns({
             workflowName: "report",
           });
+
           expect(reportPage.data.length).toBeGreaterThan(0);
         },
         { timeout: 2500 },
       );
+
       expect(scheduledExecuted).toBe(false);
     } finally {
       block.resolve();
@@ -76,6 +78,7 @@ describe("worker scheduling", () => {
       await worker.start();
       await vi.waitFor(async () => {
         const page = await backend.listWorkflowRuns({});
+
         expect(page.data).toHaveLength(1);
         expect(page.data[0]).toMatchObject({
           workflowName: "report",
@@ -83,6 +86,7 @@ describe("worker scheduling", () => {
         });
       });
       const schedule = await ow.schedules.get("report");
+
       expect(schedule?.nextRunAt).toEqual(new Date("2026-01-03T00:00:00Z"));
     } finally {
       await worker.stop();
@@ -120,7 +124,9 @@ describe("worker scheduling", () => {
         ],
       });
       const first = worker.start();
+
       expect(worker.start()).toBe(first);
+
       await vi.waitFor(() => {
         expect(register).toHaveBeenCalledTimes(1);
       });
@@ -131,9 +137,11 @@ describe("worker scheduling", () => {
         await stop;
       } else {
         pending.reject(new Error("registration failed"));
+
         await expect(first).rejects.toThrow("registration failed");
         await expect(stop).rejects.toThrow("registration failed");
       }
+
       expect(enqueue).not.toHaveBeenCalled();
     },
   );
@@ -164,6 +172,7 @@ describe("worker scheduling", () => {
           timeout: 2500,
         },
       );
+
       expect(logger.error).toHaveBeenCalledWith(
         "Worker schedule tick failed:",
         error,

@@ -60,6 +60,7 @@ describe("postgres", () => {
       const versions = await pg.unsafe<{ version: number }[]>(
         `SELECT "version" FROM "${schema}"."openworkflow_migrations" ORDER BY "version";`,
       );
+
       expect(versions).toHaveLength(migrations(schema).length);
     });
 
@@ -75,7 +76,9 @@ describe("postgres", () => {
       const versions = await pg.unsafe<{ version: string }[]>(
         `SELECT version FROM "${schema}"."openworkflow_migrations"`,
       );
+
       expect(versions).toHaveLength(migrations(schema).length);
+
       await dropSchema(pg, schema);
     });
 
@@ -93,11 +96,13 @@ describe("postgres", () => {
         // The writer lets the index build create its catalog entry, then blocks its scan.
         await blocker.unsafe(`BEGIN;
           UPDATE "${schema}"."workflow_runs" SET attempts = 1 WHERE id = 'one'`);
+
         await expect(
           migrate(DEFAULT_POSTGRES_URL, schema),
         ).rejects.toMatchObject({
           code: "55P03",
         });
+
         await blocker.unsafe("ROLLBACK");
 
         const invalidBefore = await pg`
@@ -105,21 +110,26 @@ describe("postgres", () => {
           JOIN pg_class c ON c.oid = i.indexrelid
           JOIN pg_namespace n ON n.oid = c.relnamespace
           WHERE n.nspname = ${schema} AND NOT i.indisvalid`;
+
         expect(invalidBefore).toMatchObject([
           { relname: "workflow_runs_status_available_at_created_at_idx" },
         ]);
         await expect(migrate(DEFAULT_POSTGRES_URL, schema)).rejects.toThrow(
           `Cannot migrate schema "${schema}" with invalid indexes: workflow_runs_status_available_at_created_at_idx. Resolve them before retrying.`,
         );
+
         const invalidAfter = await pg`
           SELECT c.oid, c.relname FROM pg_index i
           JOIN pg_class c ON c.oid = i.indexrelid
           JOIN pg_namespace n ON n.oid = c.relnamespace
           WHERE n.nspname = ${schema} AND NOT i.indisvalid`;
+
         expect(invalidAfter).toEqual(invalidBefore);
+
         const versions = await pg.unsafe<{ version: string }[]>(
           `SELECT version FROM "${schema}"."openworkflow_migrations" WHERE version >= 4`,
         );
+
         expect(versions).toHaveLength(0);
 
         await pg.unsafe(
@@ -132,6 +142,7 @@ describe("postgres", () => {
           JOIN pg_namespace n ON n.oid = c.relnamespace
           WHERE n.nspname = ${schema}
             AND c.relname = 'workflow_runs_status_available_at_created_at_idx'`;
+
         expect(index?.valid).toBe(true);
       } finally {
         await blocker.unsafe("ROLLBACK");
@@ -150,14 +161,17 @@ describe("postgres", () => {
       try {
         await blocker.unsafe(`BEGIN;
           LOCK TABLE "${schema}"."step_attempts" IN ACCESS EXCLUSIVE MODE`);
+
         await expect(
           migrate(DEFAULT_POSTGRES_URL, schema),
         ).rejects.toMatchObject({
           code: "55P03",
         });
+
         const versions = await pg.unsafe<{ version: string }[]>(
           `SELECT version FROM "${schema}"."openworkflow_migrations" WHERE version = 6`,
         );
+
         expect(versions).toHaveLength(0);
 
         await blocker.unsafe("ROLLBACK");
@@ -179,6 +193,7 @@ describe("postgres", () => {
           migrate(DEFAULT_POSTGRES_URL, schema),
         ]);
         let pid: number | undefined;
+
         await expect
           .poll(
             async () => {
@@ -192,9 +207,12 @@ describe("postgres", () => {
             { interval: 10 },
           )
           .toBeTypeOf("number");
+
         if (!pid) throw new Error("Waiting migration connection was not found");
         await pg`SELECT pg_terminate_backend(${pid})`;
+
         expect(await attempt).toMatchObject([{ status: "rejected" }]);
+
         await blocker.end();
         await migrate(DEFAULT_POSTGRES_URL, schema);
       } finally {
@@ -220,6 +238,7 @@ describe("postgres", () => {
         )`,
         [testSchema],
       );
+
       expect(schemaExists[0]?.exists).toBe(false);
     });
   });

@@ -254,6 +254,7 @@ describe("init", () => {
         path.join(cwd, "openworkflow/client.js"),
         "utf8",
       );
+
       expect(client.includes("BackendSqlite.connect")).toBe(
         backend !== "postgres",
       );
@@ -297,6 +298,7 @@ describe("init", () => {
         ?.split("\n")
         .filter((line) => line.startsWith("$ npx @openworkflow/cli"))
         .map((line) => line.slice(2));
+
       expect(commands).toHaveLength(2);
 
       for (const [command, subcommand] of [
@@ -312,6 +314,7 @@ describe("init", () => {
         )
           .trimEnd()
           .split("\n");
+
         expect(args).toEqual([
           "@openworkflow/cli",
           ...subcommand,
@@ -340,7 +343,9 @@ describe("init", () => {
       });
 
       const clientPath = path.join(cwd, "openworkflow/client.js");
+
       expect(fs.existsSync(clientPath)).toBe(true);
+
       // Exercise the generated import without opening a database.
       fs.writeFileSync(clientPath, 'export const backend = { name: "test" };');
       fs.symlinkSync(
@@ -350,14 +355,17 @@ describe("init", () => {
       );
 
       const { config, configFile } = await loadConfigFromPath(configPath, cwd);
+
       expect(config.backend).toEqual({ name: "test" });
       expect(configFile).toBe(path.join(cwd, file));
+
       // safety: this generated config fixture sets dirs to a single directory string.
       const files = discoverWorkflowFiles(
         [config.dirs as string],
         path.dirname(path.resolve(cwd, configPath)),
         config.ignorePatterns,
       );
+
       expect(files).toContain(path.join(cwd, "openworkflow/hello-world.js"));
       expect(files).not.toContain(
         path.join(cwd, "openworkflow/hello-world.run.js"),
@@ -376,6 +384,7 @@ describe("init", () => {
     ["package.json", '{"scripts":{"worker":"custom"}}'],
   ])("preserves existing %s", async (file, contents) => {
     fs.writeFileSync(path.join(cwd, file), contents);
+
     await expect(init({ backend: "sqlite", yes: true })).rejects.toThrow(
       "overwrite",
     );
@@ -392,6 +401,7 @@ describe("init", () => {
     '{"devDependencies":{"typescript":true}}',
   ])("rejects invalid manifest %s", async (contents) => {
     fs.writeFileSync(path.join(cwd, "package.json"), contents);
+
     await expect(
       init({ backend: "sqlite", yes: true, skipInstall: true }),
     ).rejects.toThrow("Invalid package.json");
@@ -424,6 +434,7 @@ describe("init", () => {
       });
 
     await init({ backend: "postgres", yes: true });
+
     expect(dependencies.addDependency).toHaveBeenCalledWith(
       ["openworkflow", "postgres"],
       {

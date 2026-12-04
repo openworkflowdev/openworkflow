@@ -16,12 +16,14 @@ describe("dashboard schedule administration", () => {
   beforeEach(() => {
     backend = BackendSqlite.connect(":memory:");
   });
+
   afterEach(async () => {
     await backend.stop();
   });
 
   it("creates a validated schedule and updates it without resuming a paused schedule", async () => {
     const created = await saveWorkflowSchedule(backend, data);
+
     expect(created).toMatchObject({
       id: data.id,
       workflowName: data.workflowName,
@@ -29,6 +31,7 @@ describe("dashboard schedule administration", () => {
       input: { accountId: "acme" },
     });
     expect(created.nextRunAt?.getTime()).toBeGreaterThan(Date.now());
+
     await backend.pauseWorkflowSchedule({
       workflowScheduleId: data.id,
       paused: true,
@@ -39,6 +42,7 @@ describe("dashboard schedule administration", () => {
       cron: "30 10 * * *",
       input: '{"accountId":"updated"}',
     });
+
     expect(edited.nextRunAt).toBeNull();
     expect(edited.createdAt).toEqual(created.createdAt);
     expect(edited.input).toEqual({ accountId: "updated" });
@@ -55,6 +59,7 @@ describe("dashboard schedule administration", () => {
 
   it("does not overwrite an existing schedule through the create form", async () => {
     const created = await saveWorkflowSchedule(backend, data);
+
     await expect(
       saveWorkflowSchedule(backend, { ...data, input: "false" }),
     ).rejects.toThrow("already exists");
@@ -66,6 +71,7 @@ describe("dashboard schedule administration", () => {
   it("rejects an edit when the schedule is already deleted", async () => {
     await saveWorkflowSchedule(backend, data);
     await backend.deleteWorkflowSchedule({ workflowScheduleId: data.id });
+
     await expect(
       saveWorkflowSchedule(backend, { ...data, mode: "edit" }),
     ).rejects.toThrow("no longer exists");

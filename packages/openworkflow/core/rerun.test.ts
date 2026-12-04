@@ -40,7 +40,9 @@ describe("getRerunStepIndices", () => {
         ["largest", Number.MAX_SAFE_INTEGER],
       ]),
     );
+
     result.set("first", 10);
+
     expect(context.rerunStepIndices).toEqual(indices);
   });
 });

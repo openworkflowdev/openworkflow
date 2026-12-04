@@ -64,6 +64,7 @@ describe("native OpenTelemetry instrumentation", () => {
     sdk.start();
     await getOtelApi();
   });
+
   beforeEach(async () => {
     exporter.reset();
     directory = await mkdtemp(path.join(tmpdir(), "openworkflow-otel-"));
@@ -71,6 +72,7 @@ describe("native OpenTelemetry instrumentation", () => {
     backend = BackendSqlite.connect(databasePath);
     vi.useFakeTimers({ toFake: ["Date"] });
   });
+
   afterEach(async () => {
     vi.useRealTimers();
     vi.restoreAllMocks();
@@ -167,6 +169,7 @@ describe("native OpenTelemetry instrumentation", () => {
     assert.ok(second);
     const user = spans.find((span) => span.name === "application.work");
     assert.ok(user);
+
     expect(submission.parentSpanContext?.spanId).toBe(
       request.spanContext().spanId,
     );
@@ -175,6 +178,7 @@ describe("native OpenTelemetry instrumentation", () => {
     expect(
       new Set(executions.map((span) => span.spanContext().traceId)).size,
     ).toBe(2);
+
     for (const execution of executions) {
       expect(execution.parentSpanContext).toBeUndefined();
       expect(execution.kind).toBe(SpanKind.CONSUMER);
@@ -195,6 +199,7 @@ describe("native OpenTelemetry instrumentation", () => {
         [ATTRIBUTE_NAMES.WORKFLOW_RUN_ID]: handle.workflowRun.id,
       });
     }
+
     expect(
       executions.map(
         (span) => span.attributes[ATTRIBUTE_NAMES.EXECUTION_OUTCOME],
@@ -237,9 +242,11 @@ describe("native OpenTelemetry instrumentation", () => {
       executions[1]?.spanContext().spanId,
     );
     expect(user.parentSpanContext?.spanId).toBe(first[0]?.spanContext().spanId);
+
     const completed = await backend.getWorkflowRun({
       workflowRunId: handle.workflowRun.id,
     });
+
     expect(completed?.output).toBe(42);
   });
 
@@ -289,10 +296,13 @@ describe("native OpenTelemetry instrumentation", () => {
     const parked = await backend.getWorkflowRun({
       workflowRunId: handle.workflowRun.id,
     });
+
     expect(parked?.availableAt).toEqual(timeoutAt);
+
     const execution = exporter
       .getFinishedSpans()
       .find((span) => span.name === SPAN_NAMES.WORKFLOW_RUN_EXECUTE);
+
     expect(execution?.attributes).toMatchObject({
       [ATTRIBUTE_NAMES.STEP_NAME]: "wait-early",
       [ATTRIBUTE_NAMES.STEP_KIND]: "signal-wait",
@@ -308,8 +318,10 @@ describe("native OpenTelemetry instrumentation", () => {
     );
     const first = await workflow.run(undefined, { idempotencyKey: "same" });
     const second = await workflow.run(undefined, { idempotencyKey: "same" });
+
     expect(second.workflowRun.id).toBe(first.workflowRun.id);
     expect(second.workflowRun.context).toEqual(first.workflowRun.context);
+
     await executeNext(workflow.workflow);
     const starts = exporter
       .getFinishedSpans()
@@ -318,6 +330,7 @@ describe("native OpenTelemetry instrumentation", () => {
       .getFinishedSpans()
       .find((span) => span.name === SPAN_NAMES.WORKFLOW_RUN_EXECUTE);
     assert.ok(execution);
+
     expect(starts).toHaveLength(2);
     expect(execution.links[0]?.context.spanId).toBe(
       starts[0]?.spanContext().spanId,
@@ -379,6 +392,7 @@ describe("native OpenTelemetry instrumentation", () => {
       assert.ok(request);
       assert.ok(submission);
       assert.ok(execution);
+
       expect(submission.parentSpanContext?.spanId).toBe(
         request.spanContext().spanId,
       );
@@ -425,7 +439,9 @@ describe("native OpenTelemetry instrumentation", () => {
         }
       },
     );
+
     expect(received.workflowRunIds).toEqual([handle.workflowRun.id]);
+
     await executeNext(workflow.workflow);
     vi.setSystemTime(Date.now() + 2000);
     await executeNext(workflow.workflow);
@@ -434,6 +450,7 @@ describe("native OpenTelemetry instrumentation", () => {
     const send = spans.find((span) => span.name === SPAN_NAMES.SIGNAL_SEND);
     const request = spans.find((span) => span.name === "send-request");
     assert.ok(send && request);
+
     expect(send.kind).toBe(SpanKind.PRODUCER);
     expect(send.parentSpanContext?.spanId).toBe(request.spanContext().spanId);
     expect(send.attributes[ATTRIBUTE_NAMES.SIGNAL_RECIPIENT_COUNT]).toBe(1);
@@ -446,11 +463,13 @@ describe("native OpenTelemetry instrumentation", () => {
         "send-request",
       ]),
     );
+
     const suspended = spans.find(
       (span) =>
         span.name === SPAN_NAMES.WORKFLOW_RUN_EXECUTE &&
         span.attributes[ATTRIBUTE_NAMES.STEP_KIND] === "signal-wait",
     );
+
     expect(suspended?.attributes).toMatchObject({
       [ATTRIBUTE_NAMES.STEP_NAME]: "approval",
       [ATTRIBUTE_NAMES.SIGNAL_NAME]: "order:123",
@@ -467,9 +486,11 @@ describe("native OpenTelemetry instrumentation", () => {
         })),
       ),
     ).not.toContain("private-signal-payload");
+
     const finished = await backend.getWorkflowRun({
       workflowRunId: handle.workflowRun.id,
     });
+
     expect(finished?.output).toEqual({
       data: { secret: "private-signal-payload" },
     });
@@ -485,15 +506,18 @@ describe("native OpenTelemetry instrumentation", () => {
     vi.setSystemTime(Date.now() + 2000);
     await executeNext(workflow.workflow);
     const spans = exporter.getFinishedSpans();
+
     expect(
       spans.every(
         (span) =>
           span.status.code === SpanStatusCode.UNSET && span.events.length === 0,
       ),
     ).toBe(true);
+
     const finished = await backend.getWorkflowRun({
       workflowRunId: handle.workflowRun.id,
     });
+
     expect(finished?.output).toBeNull();
   });
 
@@ -514,18 +538,21 @@ describe("native OpenTelemetry instrumentation", () => {
     const sends = exporter
       .getFinishedSpans()
       .filter((span) => span.name === SPAN_NAMES.SIGNAL_SEND);
+
     expect(sends).toHaveLength(1);
     expect(sends[0]?.attributes).toMatchObject({
       [ATTRIBUTE_NAMES.STEP_NAME]: "notify",
       [ATTRIBUTE_NAMES.SIGNAL_RECIPIENT_COUNT]: 0,
     });
     expect(sends[0]?.status.code).toBe(SpanStatusCode.UNSET);
+
     const execution = exporter
       .getFinishedSpans()
       .find(
         (span) =>
           span.spanContext().spanId === sends[0]?.parentSpanContext?.spanId,
       );
+
     expect(execution?.name).toBe(SPAN_NAMES.WORKFLOW_RUN_EXECUTE);
   });
 
@@ -553,6 +580,7 @@ describe("native OpenTelemetry instrumentation", () => {
     const execution = spans.findLast(
       (span) => span.name === SPAN_NAMES.WORKFLOW_RUN_EXECUTE,
     );
+
     expect(execution?.status.code).toBe(SpanStatusCode.ERROR);
     expect(execution?.events[0]?.attributes?.["exception.message"]).toContain(
       "invalid approval",
@@ -578,6 +606,7 @@ describe("native OpenTelemetry instrumentation", () => {
       (span) => span.name === SPAN_NAMES.WORKFLOW_RUN_CREATE,
     );
     const request = spans.find((span) => span.name === "cancel-request");
+
     expect(cancellations).toHaveLength(1);
     expect(cancellations[0]?.attributes).toMatchObject({
       [ATTRIBUTE_NAMES.WORKFLOW_RUN_ID]: handle.workflowRun.id,
@@ -605,18 +634,24 @@ describe("native OpenTelemetry instrumentation", () => {
         });
       });
       await worker.start();
+
       expect(await result).toBe(42);
     } finally {
       await worker.stop();
     }
+
     expect(lookup.mock.calls.length).toBeGreaterThan(1);
+
     const spans = exporter.getFinishedSpans();
+
     expect(spans.map((span) => span.name)).toEqual([
       SPAN_NAMES.WORKFLOW_RUN_CREATE,
       SPAN_NAMES.WORKFLOW_RUN_EXECUTE,
     ]);
+
     const creation = spans[0];
     const execution = spans[1];
+
     expect(execution?.links[0]?.context.spanId).toBe(
       creation?.spanContext().spanId,
     );
@@ -635,6 +670,7 @@ describe("native OpenTelemetry instrumentation", () => {
     } finally {
       await worker.stop();
     }
+
     expect(exporter.getFinishedSpans()).toEqual([]);
   });
 
@@ -656,8 +692,11 @@ describe("native OpenTelemetry instrumentation", () => {
       });
       try {
         await worker.start();
+
         expect(tick).toHaveBeenCalledTimes(1);
+
         firstTick.resolve(0);
+
         expect(await handle.result({ timeoutMs: 10_000 })).toBe(42);
         expect(callback).toHaveBeenCalledTimes(1);
       } finally {
@@ -687,6 +726,7 @@ describe("native OpenTelemetry instrumentation", () => {
     const executions = spans.filter(
       (span) => span.name === SPAN_NAMES.WORKFLOW_RUN_EXECUTE,
     );
+
     expect(steps.map((span) => span.status.code)).toEqual([
       SpanStatusCode.ERROR,
       SpanStatusCode.UNSET,
@@ -726,16 +766,21 @@ describe("native OpenTelemetry instrumentation", () => {
     const retrying = await backend.getWorkflowRun({
       workflowRunId: handle.workflowRun.id,
     });
+
     expect(retrying?.status).toBe("pending");
+
     vi.setSystemTime(Date.now() + 2000);
     await executeNext(workflow.workflow, retryPolicy);
     const failed = await backend.getWorkflowRun({
       workflowRunId: handle.workflowRun.id,
     });
+
     expect(failed?.status).toBe("failed");
+
     const executions = exporter
       .getFinishedSpans()
       .filter((span) => span.name === SPAN_NAMES.WORKFLOW_RUN_EXECUTE);
+
     expect(
       executions.map(
         (span) => span.attributes[ATTRIBUTE_NAMES.EXECUTION_OUTCOME],
@@ -772,10 +817,13 @@ describe("native OpenTelemetry instrumentation", () => {
     const callbacks = spans.filter(
       (span) => span.name === SPAN_NAMES.STEP_ATTEMPT_EXECUTE,
     );
+
     expect(callbacks.map((span) => span.events.length)).toEqual([1, 1, 1, 1]);
+
     const executions = spans.filter(
       (span) => span.name === SPAN_NAMES.WORKFLOW_RUN_EXECUTE,
     );
+
     expect(executions.map((span) => span.events.length)).toEqual([0, 0, 0, 0]);
   });
 
@@ -809,30 +857,36 @@ describe("native OpenTelemetry instrumentation", () => {
     );
     const poll = spans.find((span) => span.name === "poll");
     assert.ok(poll);
+
     expect(executions).toHaveLength(2);
     expect(
       new Set(executions.map((span) => span.spanContext().traceId)).size,
     ).toBe(2);
+
     for (const execution of executions) {
       expect(execution.parentSpanContext).toBeUndefined();
       expect(execution.spanContext().traceId).not.toBe(
         poll.spanContext().traceId,
       );
+
       const step = spans.find(
         (span) =>
           span.name === SPAN_NAMES.STEP_ATTEMPT_EXECUTE &&
           span.spanContext().traceId === execution.spanContext().traceId,
       );
       assert.ok(step);
+
       expect(step.parentSpanContext?.spanId).toBe(
         execution.spanContext().spanId,
       );
+
       const child = spans.find(
         (span) =>
           span.name === "user.child" &&
           span.spanContext().traceId === execution.spanContext().traceId,
       );
       assert.ok(child);
+
       expect(child.parentSpanContext?.spanId).toBe(step.spanContext().spanId);
     }
   });
@@ -863,6 +917,7 @@ describe("native OpenTelemetry instrumentation", () => {
         span.attributes[ATTRIBUTE_NAMES.WORKFLOW_NAME] === "child",
     );
     assert.ok(execution);
+
     expect(submission.attributes[ATTRIBUTE_NAMES.WORKFLOW_RUN_ID]).toBe(
       childRun.id,
     );
@@ -872,11 +927,13 @@ describe("native OpenTelemetry instrumentation", () => {
     expect(execution.spanContext().traceId).not.toBe(
       submission.spanContext().traceId,
     );
+
     const parentExecution = spans.find(
       (span) =>
         span.spanContext().spanId === submission.parentSpanContext?.spanId,
     );
     assert.ok(parentExecution);
+
     expect(parentExecution.name).toBe(SPAN_NAMES.WORKFLOW_RUN_EXECUTE);
     expect(parentExecution.attributes[ATTRIBUTE_NAMES.WORKFLOW_NAME]).toBe(
       "parent",
@@ -914,6 +971,7 @@ describe("native OpenTelemetry instrumentation", () => {
       .getFinishedSpans()
       .find((span) => span.name === SPAN_NAMES.WORKFLOW_RUN_EXECUTE);
     assert.ok(execution);
+
     expect(execution.links[0]?.context.traceFlags).toBe(TraceFlags.NONE);
     expect(execution.spanContext().traceFlags).toBe(TraceFlags.SAMPLED);
     expect(baggage).toBe("retained");
@@ -935,12 +993,15 @@ describe("native OpenTelemetry instrumentation", () => {
       .getFinishedSpans()
       .find((span) => span.name === SPAN_NAMES.WORKFLOW_RUN_EXECUTE);
     assert.ok(execution);
+
     expect(execution.attributes[ATTRIBUTE_NAMES.EXECUTION_OUTCOME]).toBe(
       EXECUTION_OUTCOMES.COMPLETED,
     );
+
     const canceled = await backend.getWorkflowRun({
       workflowRunId: handle.workflowRun.id,
     });
+
     expect(canceled?.status).toBe("canceled");
     expect(execution.status.code).toBe(SpanStatusCode.UNSET);
   });
@@ -957,6 +1018,7 @@ describe("native OpenTelemetry instrumentation", () => {
     vi.spyOn(backend, "cancelWorkflowRun").mockRejectedValueOnce(
       new Error("unavailable"),
     );
+
     await expect(ow.cancelWorkflowRun("missing")).rejects.toThrow(
       "unavailable",
     );
@@ -964,10 +1026,12 @@ describe("native OpenTelemetry instrumentation", () => {
       // @ts-expect-error deliberately invalid input tests runtime validation
       workflow.run(undefined, { availableAt: "invalid" }),
     ).rejects.toThrow();
+
     const spans = exporter.getFinishedSpans();
     const callback = spans.find(
       (span) => span.name === SPAN_NAMES.STEP_ATTEMPT_EXECUTE,
     );
+
     expect(callback?.attributes).toMatchObject({
       [ATTRIBUTE_NAMES.ERROR_TYPE]: "TypeError",
     });
@@ -1009,6 +1073,7 @@ describe("native OpenTelemetry instrumentation", () => {
       const execution = spans.find(
         (span) => span.name === SPAN_NAMES.WORKFLOW_RUN_EXECUTE,
       );
+
       expect(execution?.status).toEqual({
         code: SpanStatusCode.ERROR,
         message: persistenceError.message,
@@ -1018,9 +1083,11 @@ describe("native OpenTelemetry instrumentation", () => {
           (event) => event.attributes?.["exception.stacktrace"],
         ),
       ).toEqual([persistenceError.stack]);
+
       const callback = spans.find(
         (span) => span.name === SPAN_NAMES.STEP_ATTEMPT_EXECUTE,
       );
+
       expect(callback?.status.code).toBe(
         method === "failStepAttempt"
           ? SpanStatusCode.ERROR
@@ -1041,6 +1108,7 @@ describe("native OpenTelemetry instrumentation", () => {
 
   test("records the exception on execution if recording it on the callback fails", async () => {
     const error = new Error("callback failed");
+
     await expect(
       traceOperation(SPAN_NAMES.WORKFLOW_RUN_EXECUTE, {}, () =>
         traceOperation(SPAN_NAMES.STEP_ATTEMPT_EXECUTE, {}, (span) => {
@@ -1052,10 +1120,12 @@ describe("native OpenTelemetry instrumentation", () => {
         }),
       ),
     ).rejects.toBe(error);
+
     const spans = exporter.getFinishedSpans();
     const execution = spans.find(
       (span) => span.name === SPAN_NAMES.WORKFLOW_RUN_EXECUTE,
     );
+
     expect(execution?.events[0]?.attributes?.["exception.stacktrace"]).toBe(
       error.stack,
     );
@@ -1095,6 +1165,7 @@ describe("native OpenTelemetry instrumentation", () => {
         expect(executionSpans.size).toBe(2);
       });
       await vi.advanceTimersByTimeAsync(15_000);
+
       expect(heartbeatSpans).toEqual(executionSpans);
       expect(new Set(executionSpans.values()).size).toBe(2);
       expect([...executionSpans.values()]).not.toContain(undefined);
@@ -1102,10 +1173,12 @@ describe("native OpenTelemetry instrumentation", () => {
       const error = new Error("Lease renewal failed");
       heartbeat.mockRejectedValueOnce(error);
       await vi.advanceTimersByTimeAsync(15_000);
+
       expect(consoleError).toHaveBeenCalledWith("Heartbeat failed:", error);
 
       heartbeatSpans.clear();
       await vi.advanceTimersByTimeAsync(15_000);
+
       expect(heartbeatSpans).toEqual(executionSpans);
       expect(consoleError).toHaveBeenCalledTimes(1);
     } finally {
@@ -1114,6 +1187,7 @@ describe("native OpenTelemetry instrumentation", () => {
     }
     const calls = heartbeat.mock.calls.length;
     await vi.advanceTimersByTimeAsync(30_000);
+
     expect(heartbeat).toHaveBeenCalledTimes(calls);
   });
 
@@ -1131,12 +1205,15 @@ describe("native OpenTelemetry instrumentation", () => {
         throw new Error("broken provider");
       });
       const success = vi.fn<() => Promise<number>>().mockResolvedValue(42);
+
       await expect(
         traceOperation(SPAN_NAMES.WORKFLOW_RUN_CREATE, {}, success),
       ).resolves.toBe(42);
       expect(success).toHaveBeenCalledTimes(1);
+
       const original = new Error("original failure");
       const failure = vi.fn<() => Promise<never>>().mockRejectedValue(original);
+
       await expect(
         traceOperation(SPAN_NAMES.WORKFLOW_RUN_CREATE, {}, failure),
       ).rejects.toBe(original);
@@ -1149,6 +1226,7 @@ describe("native OpenTelemetry instrumentation", () => {
     const thrown = vi.fn<() => Promise<never>>(() => {
       throw original;
     });
+
     await expect(withoutActiveSpan(thrown)).rejects.toBe(original);
     expect(thrown).toHaveBeenCalledTimes(1);
   });
@@ -1172,6 +1250,7 @@ describe("native OpenTelemetry instrumentation", () => {
     ).mockImplementation((_name, _options, _context, callback) =>
       callback(span),
     );
+
     await expect(
       traceOperation(SPAN_NAMES.WORKFLOW_RUN_CREATE, {}, (activeSpan) => {
         setAttributes(activeSpan, {
@@ -1180,11 +1259,13 @@ describe("native OpenTelemetry instrumentation", () => {
         return Promise.resolve(42);
       }),
     ).resolves.toBe(42);
+
     const original = {
       toString() {
         throw new Error("cannot format");
       },
     };
+
     await expect(
       traceOperation(
         SPAN_NAMES.WORKFLOW_RUN_CREATE,
@@ -1206,6 +1287,7 @@ describe("native OpenTelemetry instrumentation", () => {
         try {
           const restored = extractTraceContext(metadata);
           assert.ok(restored);
+
           expect(trace.getSpanContext(restored)?.isRemote ?? false).toBe(false);
           expect(trace.getSpanContext(restored)).toBeUndefined();
         } finally {

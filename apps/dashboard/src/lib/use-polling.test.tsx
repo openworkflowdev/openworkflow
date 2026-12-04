@@ -49,9 +49,11 @@ describe("usePolling", () => {
     expect(invalidate).not.toHaveBeenCalled();
 
     vi.advanceTimersByTime(2000);
+
     expect(invalidate).toHaveBeenCalledTimes(1);
 
     vi.advanceTimersByTime(2000);
+
     expect(invalidate).toHaveBeenCalledTimes(2);
   });
 
@@ -64,9 +66,11 @@ describe("usePolling", () => {
     );
 
     vi.advanceTimersByTime(4999);
+
     expect(invalidate).not.toHaveBeenCalled();
 
     vi.advanceTimersByTime(1);
+
     expect(invalidate).toHaveBeenCalledTimes(1);
   });
 
@@ -79,6 +83,7 @@ describe("usePolling", () => {
     );
 
     vi.advanceTimersByTime(10_000);
+
     expect(invalidate).not.toHaveBeenCalled();
   });
 
@@ -91,11 +96,13 @@ describe("usePolling", () => {
     );
 
     vi.advanceTimersByTime(2000);
+
     expect(invalidate).toHaveBeenCalledTimes(1);
 
     unmount();
 
     vi.advanceTimersByTime(10_000);
+
     expect(invalidate).toHaveBeenCalledTimes(1);
   });
 
@@ -108,6 +115,7 @@ describe("usePolling", () => {
     );
 
     vi.advanceTimersByTime(2000);
+
     expect(invalidate).toHaveBeenCalledTimes(1);
 
     // Simulate tab becoming hidden
@@ -119,6 +127,7 @@ describe("usePolling", () => {
     document.dispatchEvent(new Event("visibilitychange"));
 
     vi.advanceTimersByTime(10_000);
+
     expect(invalidate).toHaveBeenCalledTimes(1);
   });
 
@@ -137,6 +146,7 @@ describe("usePolling", () => {
     );
 
     vi.advanceTimersByTime(10_000);
+
     expect(invalidate).not.toHaveBeenCalled();
   });
 
@@ -170,6 +180,7 @@ describe("usePolling", () => {
 
     // And resume the interval
     vi.advanceTimersByTime(2000);
+
     expect(invalidate).toHaveBeenCalledTimes(2);
   });
 
@@ -182,11 +193,13 @@ describe("usePolling", () => {
     );
 
     vi.advanceTimersByTime(4000);
+
     expect(invalidate).not.toHaveBeenCalled();
 
     rerender({ enabled: true });
 
     vi.advanceTimersByTime(2000);
+
     expect(invalidate).toHaveBeenCalledTimes(1);
   });
 
@@ -199,11 +212,13 @@ describe("usePolling", () => {
     );
 
     vi.advanceTimersByTime(2000);
+
     expect(invalidate).toHaveBeenCalledTimes(1);
 
     rerender({ enabled: false });
 
     vi.advanceTimersByTime(10_000);
+
     expect(invalidate).toHaveBeenCalledTimes(1);
   });
 });

@@ -35,6 +35,7 @@ describe("StepExecutor", () => {
     await worker.tick();
 
     const result = await handle.result();
+
     expect(result).toBe(8);
   });
 
@@ -63,6 +64,7 @@ describe("StepExecutor", () => {
     await worker.tick();
 
     const result = await handle.result();
+
     expect(result).toEqual({
       first: "first-execution",
       second: "second-execution",
@@ -76,6 +78,7 @@ describe("StepExecutor", () => {
     const stepNames = steps.data
       .map((stepAttempt) => stepAttempt.stepName)
       .toSorted((a, b) => a.localeCompare(b));
+
     expect(stepNames).toEqual(["cached-step", "cached-step:1"]);
   });
 
@@ -115,6 +118,7 @@ describe("StepExecutor", () => {
     const stepNames = steps.data
       .map((stepAttempt) => stepAttempt.stepName)
       .toSorted((a, b) => a.localeCompare(b));
+
     expect(stepNames).toEqual(["foo", "foo:1", "foo:2"]);
   });
 
@@ -221,6 +225,7 @@ describe("StepExecutor", () => {
     await worker.tick();
 
     const result = await handle.result();
+
     expect(result).toEqual({ first: "a", second: "b" });
     expect(executionCount).toBe(2);
   });
@@ -302,6 +307,7 @@ describe("StepExecutor", () => {
       backend,
       handle.workflowRun.id,
     );
+
     expect(parked.status).toBe("running");
     expect(parked.workerId).toBeNull();
 
@@ -312,6 +318,7 @@ describe("StepExecutor", () => {
     await worker.tick();
 
     const result = await handle.result();
+
     expect(result).toBe(15);
   });
 
@@ -349,6 +356,7 @@ describe("StepExecutor", () => {
       .filter((stepAttempt) => stepAttempt.kind === "sleep")
       .map((stepAttempt) => stepAttempt.stepName)
       .toSorted((a, b) => a.localeCompare(b));
+
     expect(sleepStepNames).toEqual(["pause", "pause:1"]);
   });
 
@@ -385,6 +393,7 @@ describe("StepExecutor", () => {
 
     expect(status).toBe("completed");
     await expect(handle.result()).resolves.toBe(12);
+
     const attempts = await backend.listStepAttempts({
       workflowRunId: handle.workflowRun.id,
       limit: 100,
@@ -392,6 +401,7 @@ describe("StepExecutor", () => {
     const workflowAttempt = attempts.data.find(
       (stepAttempt) => stepAttempt.kind === "workflow",
     );
+
     expect(workflowAttempt?.stepName).toBe(child.workflow.spec.name);
   });
 
@@ -466,6 +476,7 @@ describe("StepExecutor", () => {
     if (!claimedParent) {
       throw new Error("Expected parent workflow run to be claimed");
     }
+
     expect(claimedParent.id).toBe(handle.workflowRun.id);
 
     const originalCreateWorkflowRun = backend.createWorkflowRun.bind(backend);
@@ -485,6 +496,7 @@ describe("StepExecutor", () => {
           if (!claimedChild) {
             throw new Error("Expected child workflow run to be claimed");
           }
+
           expect(claimedChild.id).toBe(created.id);
 
           await backend.completeWorkflowRun({
@@ -513,6 +525,7 @@ describe("StepExecutor", () => {
     const parentAfter = await backend.getWorkflowRun({
       workflowRunId: handle.workflowRun.id,
     });
+
     expect(parentAfter?.status).toBe("completed");
     expect(parentAfter?.availableAt).toBeNull();
     await expect(handle.result()).resolves.toEqual({ fast: true });
@@ -601,13 +614,16 @@ describe("StepExecutor", () => {
     const sharedSteps = steps.data.filter((stepAttempt) =>
       stepAttempt.stepName.startsWith("shared-name"),
     );
+
     expect(sharedSteps).toHaveLength(2);
+
     const kindByStepName = new Map(
       sharedSteps.map((stepAttempt): readonly [string, string] => [
         stepAttempt.stepName,
         stepAttempt.kind,
       ]),
     );
+
     expect(
       [...kindByStepName.keys()].toSorted((a, b) => a.localeCompare(b)),
     ).toEqual(["shared-name", "shared-name:1"]);
@@ -679,6 +695,7 @@ describe("StepExecutor", () => {
       .filter((stepAttempt) => stepAttempt.kind === "workflow")
       .map((stepAttempt) => stepAttempt.stepName)
       .toSorted((a, b) => a.localeCompare(b));
+
     expect(workflowStepNames).toEqual([
       child.workflow.spec.name,
       `${child.workflow.spec.name}:1`,
@@ -792,6 +809,7 @@ describe("StepExecutor", () => {
     const childRuns = runs.data.filter(
       (run) => run.parentStepAttemptId !== null,
     );
+
     expect(childRuns).toHaveLength(0);
   });
 
@@ -951,6 +969,7 @@ describe("StepExecutor", () => {
       if (!claimedParent) {
         throw new Error("Expected parent workflow run to be claimed");
       }
+
       expect(claimedParent.id).toBe(handle.workflowRun.id);
 
       await executeWorkflow({
@@ -965,6 +984,7 @@ describe("StepExecutor", () => {
       const parentAfter = await backend.getWorkflowRun({
         workflowRunId: handle.workflowRun.id,
       });
+
       expect(parentAfter?.status).toBe("completed");
       await expect(handle.result()).resolves.toEqual({ ok: true });
     } finally {
@@ -1013,6 +1033,7 @@ describe("StepExecutor", () => {
       if (!claimedParent) {
         throw new Error("Expected parent workflow run to be claimed");
       }
+
       expect(claimedParent.id).toBe(handle.workflowRun.id);
 
       await executeWorkflow({
@@ -1027,6 +1048,7 @@ describe("StepExecutor", () => {
       const parentAfter = await backend.getWorkflowRun({
         workflowRunId: handle.workflowRun.id,
       });
+
       expect(parentAfter?.status).toBe("failed");
       await expect(handle.result()).rejects.toThrow(
         /could not find linked child workflow run/,
@@ -1083,6 +1105,7 @@ describe("StepExecutor", () => {
       if (!claimedParent) {
         throw new Error("Expected parent workflow run to be claimed");
       }
+
       expect(claimedParent.id).toBe(handle.workflowRun.id);
 
       await executeWorkflow({
@@ -1097,6 +1120,7 @@ describe("StepExecutor", () => {
       const parentAfter = await backend.getWorkflowRun({
         workflowRunId: handle.workflowRun.id,
       });
+
       expect(parentAfter?.status).toBe("failed");
       await expect(handle.result()).rejects.toThrow(
         /could not find linked child workflow run/,
@@ -1161,6 +1185,7 @@ describe("StepExecutor", () => {
       if (!claimedParent) {
         throw new Error("Expected parent workflow run to be claimed");
       }
+
       expect(claimedParent.id).toBe(handle.workflowRun.id);
 
       await executeWorkflow({
@@ -1175,6 +1200,7 @@ describe("StepExecutor", () => {
       const parentAfter = await backend.getWorkflowRun({
         workflowRunId: handle.workflowRun.id,
       });
+
       expect(parentAfter?.status).toBe("failed");
       await expect(handle.result()).rejects.toThrow(
         /Child workflow run .* failed/,
@@ -1212,6 +1238,7 @@ describe("StepExecutor", () => {
     if (!claimedParentFirstPass) {
       throw new Error("Expected parent workflow run to be claimed");
     }
+
     expect(claimedParentFirstPass.id).toBe(handle.workflowRun.id);
 
     await executeWorkflow({
@@ -1226,6 +1253,7 @@ describe("StepExecutor", () => {
     const parentAfterFirstPass = await backend.getWorkflowRun({
       workflowRunId: handle.workflowRun.id,
     });
+
     expect(parentAfterFirstPass?.status).toBe("running");
     expect(parentAfterFirstPass?.workerId).toBeNull();
 
@@ -1252,6 +1280,7 @@ describe("StepExecutor", () => {
     if (!claimedParentReplay) {
       throw new Error("Expected parent replay workflow run to be claimed");
     }
+
     expect(claimedParentReplay.id).toBe(handle.workflowRun.id);
 
     await executeWorkflow({
@@ -1266,6 +1295,7 @@ describe("StepExecutor", () => {
     const parentAfterReplay = await backend.getWorkflowRun({
       workflowRunId: handle.workflowRun.id,
     });
+
     expect(parentAfterReplay?.status).toBe("failed");
     await expect(handle.result()).rejects.toThrow(/was canceled/);
   });
@@ -1339,6 +1369,7 @@ describe("StepExecutor", () => {
       250,
       10,
     );
+
     expect(parentStatus).toBe("failed");
     await expect(handle.result()).rejects.toThrow(
       /Timed out waiting for child workflow to complete/,
@@ -1351,6 +1382,7 @@ describe("StepExecutor", () => {
     const workflowAttempt = steps.data.find(
       (step) => step.stepName === child.workflow.spec.name,
     );
+
     expect(workflowAttempt?.childWorkflowRunId).not.toBeNull();
     expect(workflowAttempt?.childWorkflowRunId).toHaveLength(36);
 
@@ -1363,6 +1395,7 @@ describe("StepExecutor", () => {
     const childrenForWorkflowAttempt = runs.data.filter(
       (run) => run.parentStepAttemptId === workflowAttempt.id,
     );
+
     expect(childrenForWorkflowAttempt).toHaveLength(1);
 
     const childStatus = await tickUntilStatus(
@@ -1373,6 +1406,7 @@ describe("StepExecutor", () => {
       250,
       10,
     );
+
     expect(childStatus).toBe("completed");
   });
 
@@ -1407,6 +1441,7 @@ describe("StepExecutor", () => {
     if (!claimedParentFirstPass) {
       throw new Error("Expected parent workflow run to be claimed");
     }
+
     expect(claimedParentFirstPass.id).toBe(handle.workflowRun.id);
 
     await executeWorkflow({
@@ -1433,6 +1468,7 @@ describe("StepExecutor", () => {
     const parentAfterFirstPass = await backend.getWorkflowRun({
       workflowRunId: handle.workflowRun.id,
     });
+
     expect(parentAfterFirstPass?.status).toBe("running");
     expect(parentAfterFirstPass?.workerId).toBeNull();
 
@@ -1445,6 +1481,7 @@ describe("StepExecutor", () => {
     if (!claimedChild) {
       throw new Error("Expected child workflow run to be claimed");
     }
+
     expect(claimedChild.id).toBe(childRunId);
 
     await backend.completeWorkflowRun({
@@ -1460,6 +1497,7 @@ describe("StepExecutor", () => {
     if (!claimedParentReplay) {
       throw new Error("Expected parent workflow run replay to be claimed");
     }
+
     expect(claimedParentReplay.id).toBe(handle.workflowRun.id);
 
     await executeWorkflow({
@@ -1474,6 +1512,7 @@ describe("StepExecutor", () => {
     const parentAfterReplay = await backend.getWorkflowRun({
       workflowRunId: handle.workflowRun.id,
     });
+
     expect(parentAfterReplay?.status).toBe("failed");
     await expect(handle.result()).rejects.toThrow(
       /Timed out waiting for child workflow to complete/,
@@ -1513,6 +1552,7 @@ describe("StepExecutor", () => {
     const millisecondsUntilWake =
       parkedParent.availableAt.getTime() - Date.now();
     const oneDayMs = 24 * 60 * 60 * 1000;
+
     // Default runWorkflow timeout is 1 year.
     expect(millisecondsUntilWake).toBeGreaterThan(300 * oneDayMs);
     expect(millisecondsUntilWake).toBeLessThan(370 * oneDayMs);
@@ -1524,6 +1564,7 @@ describe("StepExecutor", () => {
       250,
       10,
     );
+
     expect(parentTerminalStatus).toBe("completed");
     await expect(handle.result()).resolves.toEqual({ ok: true });
   });
@@ -1564,6 +1605,7 @@ describe("StepExecutor", () => {
     if (!claimedParent) {
       throw new Error("Expected parent workflow run to be claimed");
     }
+
     expect(claimedParent.id).toBe(handle.workflowRun.id);
 
     const childStepNameByRunId = new Map<string, string>();
@@ -1607,15 +1649,18 @@ describe("StepExecutor", () => {
     const parentAfter = await backend.getWorkflowRun({
       workflowRunId: handle.workflowRun.id,
     });
+
     expect(parentAfter?.status).toBe("running");
     expect(parentAfter?.workerId).toBeNull();
     expect(parentAfter?.availableAt).not.toBeNull();
+
     if (!parentAfter?.availableAt) {
       throw new Error("Expected parked parent availableAt");
     }
 
     const millisecondsUntilWake =
       parentAfter.availableAt.getTime() - Date.now();
+
     expect(millisecondsUntilWake).toBeGreaterThan(1500);
     expect(millisecondsUntilWake).toBeLessThan(20_000);
 
@@ -1630,6 +1675,7 @@ describe("StepExecutor", () => {
       )
       .map((attempt) => attempt.stepName)
       .toSorted((a, b) => a.localeCompare(b));
+
     expect(runningWorkflowStepNames).toEqual(["wait-long", "wait-short"]);
   });
 
@@ -1656,7 +1702,9 @@ describe("StepExecutor", () => {
     if (!claimedWorkflowRun) {
       throw new Error("Expected workflow run to be claimed");
     }
+
     expect(claimedWorkflowRun.id).toBe(workflowRun.id);
+
     if (!claimedWorkflowRun.workerId) {
       throw new Error("Expected claimed workflow run worker id");
     }
@@ -1696,14 +1744,17 @@ describe("StepExecutor", () => {
     const parkedRun = await backend.getWorkflowRun({
       workflowRunId: workflowRun.id,
     });
+
     expect(parkedRun?.status).toBe("running");
     expect(parkedRun?.workerId).toBeNull();
     expect(parkedRun?.availableAt).not.toBeNull();
+
     if (!parkedRun?.availableAt) {
       throw new Error("Expected parked workflow availableAt");
     }
 
     const millisecondsUntilWake = parkedRun.availableAt.getTime() - Date.now();
+
     expect(millisecondsUntilWake).toBeGreaterThan(1000);
     expect(millisecondsUntilWake).toBeLessThan(20_000);
   });
@@ -1745,6 +1796,7 @@ describe("StepExecutor", () => {
       workflowRunId: handle.workflowRun.id,
       limit: 100,
     });
+
     expect(
       attemptsWhileParked.data.some(
         (stepAttempt) => stepAttempt.stepName === lateStepName,
@@ -1758,6 +1810,7 @@ describe("StepExecutor", () => {
       400,
       10,
     );
+
     expect(status).toBe("completed");
     await expect(handle.result()).resolves.toBe("done");
 
@@ -1768,6 +1821,7 @@ describe("StepExecutor", () => {
     const lateAttempts = finalAttempts.data.filter(
       (stepAttempt) => stepAttempt.stepName === lateStepName,
     );
+
     expect(lateAttempts).toHaveLength(1);
     expect(lateAttempts[0]?.status).toBe("completed");
   });
@@ -1816,6 +1870,7 @@ describe("StepExecutor", () => {
         leaseDurationMs: 5000,
       });
       if (!claimedParent) throw new Error("Expected parent to be claimed");
+
       expect(claimedParent.id).toBe(handle.workflowRun.id);
 
       await executeWorkflow({
@@ -1833,7 +1888,9 @@ describe("StepExecutor", () => {
         leaseDurationMs: 5000,
       });
       if (!claimedChild) throw new Error("Expected child to be claimed");
+
       expect(claimedChild.workflowName).toBe(child.workflow.spec.name);
+
       await backend.completeWorkflowRun({
         workflowRunId: claimedChild.id,
         workerId: childWorkerId,
@@ -1850,6 +1907,7 @@ describe("StepExecutor", () => {
           }),
         { timeout: 3000, interval: 10 },
       );
+
       expect(replay.id).toBe(handle.workflowRun.id);
 
       await executeWorkflow({
@@ -1992,6 +2050,7 @@ describe("StepExecutor", () => {
       expect(status).toBe("completed");
 
       const result = await handle.result();
+
       expect(result.childResults).toHaveLength(300);
       expect(result.notifyMessage).toBe("Completed 300 child workflows");
       expect(
@@ -2009,7 +2068,9 @@ describe("StepExecutor", () => {
       const workflowAttempts = parentAttempts.data.filter(
         (stepAttempt) => stepAttempt.kind === "workflow",
       );
+
       expect(workflowAttempts).toHaveLength(300);
+
       const maxWorkflowFinishedAt = Math.max(
         ...workflowAttempts.map(
           (workflowAttempt) => workflowAttempt.finishedAt?.getTime() ?? 0,
@@ -2024,6 +2085,7 @@ describe("StepExecutor", () => {
       if (notifyAttempt.startedAt === null) {
         throw new Error("Expected notify-parent-complete startedAt timestamp");
       }
+
       expect(notifyAttempt.startedAt.getTime()).toBeGreaterThanOrEqual(
         maxWorkflowFinishedAt,
       );
@@ -2031,6 +2093,7 @@ describe("StepExecutor", () => {
       const linkedChildRunIds = workflowAttempts.map(
         (workflowAttempt) => workflowAttempt.childWorkflowRunId,
       );
+
       expect(linkedChildRunIds).not.toContain(null);
       expect(new Set(linkedChildRunIds).size).toBe(300);
 
@@ -2039,6 +2102,7 @@ describe("StepExecutor", () => {
       const linkedChildRuns = runs.data.filter((run) =>
         linkedChildRunIdSet.has(run.id),
       );
+
       expect(linkedChildRuns).toHaveLength(300);
 
       expect(notifyAttempt.status).toBe("completed");
@@ -2165,6 +2229,7 @@ describe("StepExecutor", () => {
       const child150Attempts = workflowAttempts.filter((stepAttempt) =>
         stepAttempt.stepName.startsWith("fan-out-child-150"),
       );
+
       expect(child150Attempts).toHaveLength(1);
       expect(child150Attempts[0]?.status).toBe("failed");
 
@@ -2180,6 +2245,7 @@ describe("StepExecutor", () => {
           run.workflowName === child.workflow.spec.name &&
           run.parentStepAttemptId !== null,
       );
+
       expect(childRuns).toHaveLength(300);
     },
   );
@@ -2260,7 +2326,9 @@ describe("StepExecutor", () => {
       );
 
       expect(status).toBe("completed");
+
       const result = await handle.result();
+
       expect(result.childResults).toHaveLength(300);
       expect(result.notifyMessage).toBe("Completed 300 child workflows");
       expect(
@@ -2277,6 +2345,7 @@ describe("StepExecutor", () => {
           run.workflowName === child.workflow.spec.name &&
           run.parentStepAttemptId !== null,
       );
+
       expect(childRuns).toHaveLength(300);
     },
   );
@@ -2335,6 +2404,7 @@ describe("StepExecutor", () => {
           .map((stepAttempt) => stepAttempt.stepName),
       ),
     ].toSorted((a, b) => a.localeCompare(b));
+
     expect(workflowStepNames).toEqual([
       child.workflow.spec.name,
       `${child.workflow.spec.name}:1`,
@@ -2390,6 +2460,7 @@ describe("StepExecutor", () => {
     const childrenForWorkflowAttempt = runs.data.filter(
       (run) => run.parentStepAttemptId === workflowAttempt.id,
     );
+
     expect(childrenForWorkflowAttempt).toHaveLength(1);
   });
 
@@ -2432,7 +2503,9 @@ describe("StepExecutor", () => {
     if (!claimedParent) {
       throw new Error("Expected parent workflow run to be claimed");
     }
+
     expect(claimedParent.id).toBe(handle.workflowRun.id);
+
     if (!claimedParent.workerId) {
       throw new Error("Expected claimed parent worker id");
     }
@@ -2519,6 +2592,7 @@ describe("StepExecutor", () => {
     const parentAfterReplay = await backend.getWorkflowRun({
       workflowRunId: handle.workflowRun.id,
     });
+
     expect(parentAfterReplay?.status).toBe("failed");
     expect(parentAfterReplay?.error?.message).toContain(
       "historical child failure",
@@ -2532,6 +2606,7 @@ describe("StepExecutor", () => {
     const failedStepAttempts = parentAttempts.data.filter(
       (stepAttempt) => stepAttempt.stepName === "child-failed",
     );
+
     expect(failedStepAttempts).toHaveLength(1);
     expect(failedStepAttempts[0]?.status).toBe("failed");
 
@@ -2542,6 +2617,7 @@ describe("StepExecutor", () => {
         run.parentStepAttemptNamespaceId !== null &&
         run.parentStepAttemptId !== null,
     );
+
     expect(linkedChildRuns).toHaveLength(2);
   });
 
@@ -2590,6 +2666,7 @@ describe("StepExecutor", () => {
       200,
       10,
     );
+
     expect(parentStatus).toBe("canceled");
 
     const childStatus = await tickUntilStatus(
@@ -2600,6 +2677,7 @@ describe("StepExecutor", () => {
       300,
       10,
     );
+
     expect(childStatus).toBe("completed");
   });
 
@@ -2645,9 +2723,11 @@ describe("StepExecutor", () => {
       20,
       50,
     );
+
     expect(senderStatus).toBe("completed");
 
     const senderResult = await senderHandle.result();
+
     expect(senderResult).toEqual({
       workflowRunIds: [waiterHandle.workflowRun.id],
     });
@@ -2659,8 +2739,11 @@ describe("StepExecutor", () => {
       20,
       50,
     );
+
     expect(waiterStatus).toBe("completed");
+
     const waiterResult = await waiterHandle.result();
+
     expect(waiterResult).toEqual({ data: { approved: true } });
   });
 
@@ -2691,8 +2774,11 @@ describe("StepExecutor", () => {
       20,
       50,
     );
+
     expect(status).toBe("completed");
+
     const result = await handle.result();
+
     expect(result).toBeNull();
   });
 
@@ -2743,7 +2829,9 @@ describe("StepExecutor", () => {
       );
 
       expect(status).toBe("completed");
+
       const result = await handle.result();
+
       expect(result).toBeNull();
     } finally {
       createStepAttemptSpy.mockRestore();
@@ -2784,8 +2872,11 @@ describe("StepExecutor", () => {
       20,
       50,
     );
+
     expect(status).toBe("completed");
+
     const result = await waiterHandle.result();
+
     expect(result).toEqual({ data: { approved: true } });
   });
 
@@ -2823,6 +2914,7 @@ describe("StepExecutor", () => {
       20,
       50,
     );
+
     expect(status).toBe("failed");
   });
 
@@ -2852,9 +2944,11 @@ describe("StepExecutor", () => {
       20,
       50,
     );
+
     expect(status).toBe("completed");
 
     const result = await handle.result();
+
     expect(result).toEqual({
       sent: { workflowRunIds: [] },
       value: 42,
@@ -2865,6 +2959,7 @@ describe("StepExecutor", () => {
       limit: 100,
     });
     const signalStep = steps.data.find((s) => s.kind === "signal-send");
+
     expect(signalStep).toBeDefined();
     expect(signalStep?.status).toBe("completed");
   });
@@ -2891,6 +2986,7 @@ describe("StepExecutor", () => {
       20,
       50,
     );
+
     expect(status).toBe("completed");
 
     const steps = await backend.listStepAttempts({
@@ -2901,6 +2997,7 @@ describe("StepExecutor", () => {
       .filter((s) => s.kind === "signal-send")
       .map((s) => s.stepName)
       .toSorted((a, b) => a.localeCompare(b));
+
     expect(signalSteps).toEqual(["notify", "notify:1"]);
   });
 
@@ -2936,8 +3033,11 @@ describe("StepExecutor", () => {
       20,
       50,
     );
+
     expect(status).toBe("completed");
+
     const result = await handle.result();
+
     expect(result).toEqual({
       data: { data: { x: 1 } },
       value: "ok",
@@ -2971,8 +3071,11 @@ describe("StepExecutor", () => {
       20,
       50,
     );
+
     expect(status).toBe("completed");
+
     const result = await handle.result();
+
     expect(result).toEqual({ workflowRunIds: [] });
   });
 
@@ -3007,8 +3110,11 @@ describe("StepExecutor", () => {
       20,
       50,
     );
+
     expect(status).toBe("completed");
+
     const result = await handle.result();
+
     expect(result).toEqual({ data: { cached: true } });
   });
 
@@ -3064,6 +3170,7 @@ describe("StepExecutor", () => {
       20,
       50,
     );
+
     expect(status).toBe("failed");
   });
 
@@ -3096,7 +3203,9 @@ describe("StepExecutor", () => {
       20,
       50,
     );
+
     expect(status).toBe("failed");
+
     sendSignalSpy.mockRestore();
   });
 });
@@ -3119,6 +3228,7 @@ describe("executeWorkflow", () => {
       await worker.tick();
 
       const result = await handle.result();
+
       expect(result).toBe(15);
     });
 
@@ -3140,6 +3250,7 @@ describe("executeWorkflow", () => {
       await worker.tick();
 
       const result = await handle.result();
+
       expect(result).toBe(30);
     });
 
@@ -3157,6 +3268,7 @@ describe("executeWorkflow", () => {
       await worker.tick();
 
       const result = await handle.result();
+
       expect(result).toBeNull();
     });
 
@@ -3174,6 +3286,7 @@ describe("executeWorkflow", () => {
       await worker.tick();
 
       const result = await handle.result();
+
       expect(result).toBeNull();
     });
   });
@@ -3668,6 +3781,7 @@ describe("executeWorkflow", () => {
         backend,
         handle.workflowRun.id,
       );
+
       expect(workflowRun.status).toBe("running");
       expect(workflowRun.workerId).toBeNull();
     });
@@ -3693,6 +3807,7 @@ describe("executeWorkflow", () => {
         backend,
         handle.workflowRun.id,
       );
+
       expect(parked.status).toBe("running");
       expect(parked.workerId).toBeNull();
 
@@ -3702,6 +3817,7 @@ describe("executeWorkflow", () => {
       await worker.tick();
 
       const result = await handle.result();
+
       expect(result).toBe(16);
     });
   });
@@ -3726,6 +3842,7 @@ describe("executeWorkflow", () => {
       await worker.tick();
 
       const result = await handle.result();
+
       expect(result).toEqual({
         greeting: "Hello, Alice! You are 30 years old.",
         processed: true,
@@ -3748,6 +3865,7 @@ describe("executeWorkflow", () => {
       await worker.tick();
 
       const result = await handle.result();
+
       expect(result).toBe(15);
     });
   });
@@ -3769,6 +3887,7 @@ describe("executeWorkflow", () => {
       await worker.tick();
 
       const result = await handle.result();
+
       expect(result).toBe(300);
     });
 
@@ -3788,6 +3907,7 @@ describe("executeWorkflow", () => {
       await worker.tick();
 
       const result = await handle.result();
+
       expect(result).toBe("HELLO WORLD");
     });
 
@@ -3807,6 +3927,7 @@ describe("executeWorkflow", () => {
       await worker.tick();
 
       const result = await handle.result();
+
       expect(result).toBe(true);
     });
   });
@@ -3832,6 +3953,7 @@ describe("executeWorkflow", () => {
       await worker.tick();
 
       const result = await handle.result();
+
       expect(result).toEqual(["first", "second", "third"]);
     });
   });
@@ -3853,6 +3975,7 @@ describe("executeWorkflow", () => {
       await worker.tick();
 
       const result = await handle.result();
+
       expect(result).toEqual({ receivedVersion: "1.0.0" });
     });
 
@@ -3872,6 +3995,7 @@ describe("executeWorkflow", () => {
       await worker.tick();
 
       const result = await handle.result();
+
       expect(result).toEqual({ receivedVersion: null });
     });
   });
@@ -3913,9 +4037,11 @@ describe("executeWorkflow", () => {
       expect(result.createdAtIsDate).toBe(true);
       expect(result.startedAtIsDate).toBe(true);
       expect(result.startedAtMs).not.toBeNull();
+
       if (result.startedAtMs === null) {
         throw new Error("expected startedAtMs");
       }
+
       expect(result.startedAtMs).toBeGreaterThanOrEqual(result.createdAtMs);
     });
 
@@ -3945,6 +4071,7 @@ describe("executeWorkflow", () => {
       await worker.tick();
 
       const result = await handle.result();
+
       expect(result).toBe(handle.workflowRun.id);
     });
 

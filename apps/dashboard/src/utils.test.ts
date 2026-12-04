@@ -9,11 +9,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 describe("computeDuration", () => {
   it("returns '-' when startedAt is null", () => {
     const result = computeDuration(null, new Date());
+
     expect(result).toBe("-");
   });
 
   it("returns '-' when finishedAt is null", () => {
     const result = computeDuration(new Date(), null);
+
     expect(result).toBe("-");
   });
 
@@ -62,6 +64,7 @@ describe("computeDuration", () => {
     ],
   ])("%s", (_name, startedAt, finishedAt, expected) => {
     const result = computeDuration(startedAt, finishedAt);
+
     expect(result).toBe(expected);
   });
 });
@@ -69,36 +72,42 @@ describe("computeDuration", () => {
 describe("formatRelativeTime", () => {
   it("returns '-' when date is null", () => {
     const result = formatRelativeTime(null);
+
     expect(result).toBe("-");
   });
 
   it("returns 'just now' for future dates", () => {
     const futureDate = new Date(Date.now() + 1000);
     const result = formatRelativeTime(futureDate);
+
     expect(result).toBe("just now");
   });
 
   it("returns seconds for times under 1 minute", () => {
     const date = new Date(Date.now() - 30_000);
     const result = formatRelativeTime(date);
+
     expect(result).toBe("30s ago");
   });
 
   it("returns minutes for times under 1 hour", () => {
     const date = new Date(Date.now() - 5 * 60_000);
     const result = formatRelativeTime(date);
+
     expect(result).toBe("5m ago");
   });
 
   it("returns hours for times under 1 day", () => {
     const date = new Date(Date.now() - 3 * 3_600_000);
     const result = formatRelativeTime(date);
+
     expect(result).toBe("3h ago");
   });
 
   it("returns days for times over 1 day", () => {
     const date = new Date(Date.now() - 2 * 86_400_000);
     const result = formatRelativeTime(date);
+
     expect(result).toBe("2d ago");
   });
 
@@ -107,6 +116,7 @@ describe("formatRelativeTime", () => {
       new Date("2024-01-01T23:59:00.000Z"),
       new Date("2024-01-02T00:00:00.000Z"),
     );
+
     expect(result).toBe("1m ago");
   });
 });
@@ -123,6 +133,7 @@ describe("formatMetadataTimestamp", () => {
 
   it("returns placeholders when date is null", () => {
     const result = formatMetadataTimestamp(null);
+
     expect(result).toEqual({ relative: "-", iso: null });
   });
 
@@ -130,6 +141,7 @@ describe("formatMetadataTimestamp", () => {
     const result = formatMetadataTimestamp(
       new Date("2024-01-01T23:59:00.000Z"),
     );
+
     expect(result).toEqual({
       relative: "1m ago",
       iso: "2024-01-01T23:59:00.000Z",
@@ -141,6 +153,7 @@ describe("formatMetadataTimestamp", () => {
       new Date("2024-01-01T23:59:00.000Z"),
       new Date("2024-01-02T00:00:00.000Z"),
     );
+
     expect(result).toEqual({
       relative: "1m ago",
       iso: "2024-01-01T23:59:00.000Z",
