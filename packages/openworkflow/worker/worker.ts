@@ -67,7 +67,9 @@ export class Worker {
   private readonly leaseDurationMs: number;
   private readonly logger: Logger;
   private readonly registry = new WorkflowRegistry();
-  private readonly activeExecutions = new Set<WorkflowExecution>();
+  private readonly activeExecutions = new Set<
+    Pick<WorkflowExecution, "workerId">
+  >();
   private running = false;
   private startPromise: Promise<void> | null = null;
   private stopPromise: Promise<void> | null = null;

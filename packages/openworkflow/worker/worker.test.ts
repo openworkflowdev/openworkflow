@@ -582,13 +582,8 @@ describe("Worker", () => {
       "slot-1",
       "slot-2",
     );
-    type ActiveExecution = Parameters<
-      (typeof worker)["activeExecutions"]["add"]
-    >[0];
-    // safety: this tick receives no claimed run and only reads workerId from these occupied-slot fixtures.
-    worker["activeExecutions"].add({ workerId: "slot-0" } as ActiveExecution);
-    // safety: this tick receives no claimed run and only reads workerId from these occupied-slot fixtures.
-    worker["activeExecutions"].add({ workerId: "slot-2" } as ActiveExecution);
+    worker["activeExecutions"].add({ workerId: "slot-0" });
+    worker["activeExecutions"].add({ workerId: "slot-2" });
 
     const claimed = await worker.tick();
 
