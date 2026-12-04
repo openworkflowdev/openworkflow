@@ -284,6 +284,18 @@ function RunDetailsPage() {
                 className="mt-2"
               />
             )}
+            {run.workflowScheduleId !== null && (
+              <p className="text-muted-foreground mt-2 text-sm">
+                Schedule:{" "}
+                <Link
+                  to="/schedules/$scheduleId"
+                  params={{ scheduleId: run.workflowScheduleId }}
+                  className="text-foreground underline underline-offset-4"
+                >
+                  {run.workflowScheduleId}
+                </Link>
+              </p>
+            )}
           </div>
           <div className="flex gap-2 sm:shrink-0">
             <RunAction action="rerun" runId={run.id} status={run.status} />
@@ -523,6 +535,17 @@ function RunOverviewPanel({
           <span className="text-muted-foreground shrink-0 text-xs">Run ID</span>
           <IdentifierValue value={run.id} />
         </div>
+        {run.idempotencyKey !== null && (
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <span className="text-muted-foreground shrink-0 text-xs">
+              Idempotency Key
+            </span>
+            <IdentifierValue
+              value={run.idempotencyKey}
+              className="whitespace-pre-wrap"
+            />
+          </div>
+        )}
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <span className="text-muted-foreground shrink-0 text-xs">Status</span>
           <Tooltip>

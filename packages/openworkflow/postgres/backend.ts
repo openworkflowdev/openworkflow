@@ -57,6 +57,9 @@ import {
   DEFAULT_SCHEMA,
   assertValidSchemaName,
 } from "./postgres.js";
+import type { ReservedSql } from "postgres";
+
+type PG = Postgres | ReservedSql; // v3+v4 compat
 
 interface BackendPostgresOptions {
   namespaceId?: string;
@@ -205,7 +208,7 @@ export class BackendPostgres implements Backend {
    * @returns Callback result after the transaction commits
    */
   private async withTransaction<Result>(
-    callback: (transaction: Postgres) => Promise<Result>,
+    callback: (transaction: PG) => Promise<Result>,
   ): Promise<Result> {
     const reserved = await this.pg.reserve();
     let connectionClosed = false;
@@ -430,7 +433,7 @@ export class BackendPostgres implements Backend {
   }
 
   private async insertWorkflowRun(
-    pg: Postgres,
+    pg: PG,
     params: CreateWorkflowRunParams,
   ): Promise<WorkflowRun> {
     const workflowRunsTable = this.workflowRunsTable(pg);
@@ -484,7 +487,7 @@ export class BackendPostgres implements Backend {
   }
 
   private async getWorkflowRunByIdempotencyKey(
-    pg: Postgres,
+    pg: PG,
     workflowName: string,
     idempotencyKey: string,
     createdAt: Date,
@@ -1021,6 +1024,7 @@ export class BackendPostgres implements Backend {
     const stepAttemptsTable = this.stepAttemptsTable();
 
     // safety: every StepAttemptContext variant contains only JSON-compatible fields.
+    const context = params.context as JsonValue;
     const [stepAttempt] = await this.pg<StepAttempt[]>`
       WITH owned_workflow_run AS (
         ${this.runningWorkflowRunOwnedByWorkerForUpdate(params)}
@@ -1048,7 +1052,7 @@ export class BackendPostgres implements Backend {
         ${params.kind},
         'running',
         ${this.pg.json(params.config)},
-        ${this.pg.json(params.context as JsonValue)},
+        ${this.pg.json(context)},
         NOW(),
         date_trunc('milliseconds', NOW()),
         NOW()
@@ -1292,15 +1296,15 @@ export class BackendPostgres implements Backend {
     return updated;
   }
 
-  private workflowRunsTable(pg: Postgres = this.pg) {
+  private workflowRunsTable(pg: PG = this.pg) {
     return pg`${pg(this.schema)}.${pg("workflow_runs")}`;
   }
 
-  private stepAttemptsTable(pg: Postgres = this.pg) {
+  private stepAttemptsTable(pg: PG = this.pg) {
     return pg`${pg(this.schema)}.${pg("step_attempts")}`;
   }
 
-  private workflowSignalsTable(pg: Postgres = this.pg) {
+  private workflowSignalsTable(pg: PG = this.pg) {
     return pg`${pg(this.schema)}.${pg("workflow_signals")}`;
   }
 }
@@ -1312,6 +1316,6 @@ export class BackendPostgres implements Backend {
  * @param date - Date to use (or null)
  * @returns The provided date or a NOW() expression
  */
-function sqlDateDefaultNow(pg: Postgres, date: Date | null) {
+function sqlDateDefaultNow(pg: PG, date: Date | null) {
   return date ?? pg`NOW()`;
 }

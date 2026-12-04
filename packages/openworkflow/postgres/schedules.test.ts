@@ -21,8 +21,10 @@ describe("postgres scheduling", () => {
         { cron: "0 * * * *" },
       );
       await admin.begin(async (tx) => {
-        await tx`UPDATE ${tx(schema)}."workflow_schedules"
-          SET input=${tx.json({ value: "new" })} WHERE id='report'`;
+        await tx.unsafe(
+          `UPDATE "${schema}"."workflow_schedules" SET input=$1 WHERE id='report'`,
+          [tx.json({ value: "new" })],
+        );
         expect(await backend.enqueueScheduledRuns(dispatch)).toBe(0);
       });
       expect(await backend.enqueueScheduledRuns(dispatch)).toBe(1);
