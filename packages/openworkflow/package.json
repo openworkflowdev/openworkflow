@@ -70,7 +70,7 @@
   },
   "peerDependencies": {
     "@opentelemetry/api": "1",
-    "postgres": "^3.4.9"
+    "postgres": ">=3.4.7 <5"
   },
   "peerDependenciesMeta": {
     "@opentelemetry/api": {
