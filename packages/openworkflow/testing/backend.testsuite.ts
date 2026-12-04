@@ -87,6 +87,7 @@ export function testBackend(options: TestBackendOptions): void {
           availableAt: expected.availableAt,
           deadlineAt: expected.deadlineAt,
         });
+
         expect(created.namespaceId).toHaveLength(36);
         expect(created.id).toHaveLength(36);
         expect(deltaSeconds(created.availableAt)).toBeGreaterThan(1);
@@ -98,6 +99,7 @@ export function testBackend(options: TestBackendOptions): void {
         expected.availableAt = created.availableAt;
         expected.createdAt = created.createdAt;
         expected.updatedAt = created.updatedAt;
+
         expect(created).toEqual(expected);
 
         // Create with minimal fields
@@ -113,6 +115,7 @@ export function testBackend(options: TestBackendOptions): void {
           availableAt: null,
           deadlineAt: null,
         });
+
         expect(createdMin.version).toBeNull();
         expect(createdMin.idempotencyKey).toBeNull();
         expect(createdMin.input).toBeNull();
@@ -203,6 +206,7 @@ export function testBackend(options: TestBackendOptions): void {
         });
 
         expect(second.id).toBe(first.id);
+
         await teardown(backend);
       });
 
@@ -237,6 +241,7 @@ export function testBackend(options: TestBackendOptions): void {
         });
 
         expect(second.id).not.toBe(first.id);
+
         await teardown(backend);
       });
 
@@ -340,6 +345,7 @@ export function testBackend(options: TestBackendOptions): void {
           availableAt: null,
           deadlineAt: null,
         });
+
         expect(second.id).toBe(first.id);
         expect(second.version).toBe("v1");
 
@@ -423,6 +429,7 @@ export function testBackend(options: TestBackendOptions): void {
         });
 
         expect(second.id).not.toBe(first.id);
+
         await teardown(backend);
       });
 
@@ -453,7 +460,9 @@ export function testBackend(options: TestBackendOptions): void {
           );
 
           const uniqueRunIds = new Set(runs.map((run) => run.id));
+
           expect(uniqueRunIds.size).toBe(1);
+
           await teardown(backend);
         },
       );
@@ -482,6 +491,7 @@ export function testBackend(options: TestBackendOptions): void {
           workerId,
           leaseDurationMs: 100,
         });
+
         expect(claimed?.id).toBe(created.id);
 
         await backend.completeWorkflowRun({
@@ -505,6 +515,7 @@ export function testBackend(options: TestBackendOptions): void {
 
         expect(deduped.id).toBe(created.id);
         expect(deduped.status).toBe("completed");
+
         await teardown(backend);
       });
 
@@ -532,6 +543,7 @@ export function testBackend(options: TestBackendOptions): void {
           workerId: failedWorkerId,
           leaseDurationMs: 100,
         });
+
         expect(failedClaimed?.id).toBe(failedRun.id);
 
         await backend.failWorkflowRun({
@@ -553,6 +565,7 @@ export function testBackend(options: TestBackendOptions): void {
           availableAt: null,
           deadlineAt: null,
         });
+
         expect(failedDeduped.id).toBe(failedRun.id);
         expect(failedDeduped.status).toBe("failed");
 
@@ -584,6 +597,7 @@ export function testBackend(options: TestBackendOptions): void {
           availableAt: null,
           deadlineAt: null,
         });
+
         expect(canceledDeduped.id).toBe(canceledRun.id);
         expect(canceledDeduped.status).toBe("canceled");
 
@@ -600,7 +614,9 @@ export function testBackend(options: TestBackendOptions): void {
 
         const listed = await backend.listWorkflowRuns({});
         const listedIds = listed.data.map((run: WorkflowRun) => run.id);
+
         expect(listedIds).toEqual([second.id, first.id]);
+
         await teardown(backend);
       });
 
@@ -614,6 +630,7 @@ export function testBackend(options: TestBackendOptions): void {
 
         // p1
         const page1 = await backend.listWorkflowRuns({ limit: 2 });
+
         expect(page1.data).toHaveLength(2);
         expect(page1.data[0]?.id).toBe(runs[4]?.id);
         expect(page1.data[1]?.id).toBe(runs[3]?.id);
@@ -625,6 +642,7 @@ export function testBackend(options: TestBackendOptions): void {
           limit: 2,
           after: page1.pagination.next!, // oxlint-disable-line typescript/no-non-null-assertion
         });
+
         expect(page2.data).toHaveLength(2);
         expect(page2.data[0]?.id).toBe(runs[2]?.id);
         expect(page2.data[1]?.id).toBe(runs[1]?.id);
@@ -636,6 +654,7 @@ export function testBackend(options: TestBackendOptions): void {
           limit: 2,
           after: page2.pagination.next!, // oxlint-disable-line typescript/no-non-null-assertion
         });
+
         expect(page3.data).toHaveLength(1);
         expect(page3.data[0]?.id).toBe(runs[0]?.id);
         expect(page3.pagination.next).toBeNull();
@@ -646,20 +665,24 @@ export function testBackend(options: TestBackendOptions): void {
           limit: 2,
           before: page3.pagination.prev!, // oxlint-disable-line typescript/no-non-null-assertion
         });
+
         expect(page2Back.data).toHaveLength(2);
         expect(page2Back.data[0]?.id).toBe(runs[2]?.id);
         expect(page2Back.data[1]?.id).toBe(runs[1]?.id);
         expect(page2Back.pagination.next).toEqual(page2.pagination.next);
         expect(page2Back.pagination.prev).toEqual(page2.pagination.prev);
+
         await teardown(backend);
       });
 
       test("handles empty results", async () => {
         const backend = await setup();
         const listed = await backend.listWorkflowRuns({});
+
         expect(listed.data).toHaveLength(0);
         expect(listed.pagination.next).toBeNull();
         expect(listed.pagination.prev).toBeNull();
+
         await teardown(backend);
       });
 
@@ -678,6 +701,7 @@ export function testBackend(options: TestBackendOptions): void {
         });
 
         const page1 = await backend.listWorkflowRuns({ limit: 2 });
+
         expect(page1.data).toHaveLength(2);
         expect(page1.data[0]?.id).toBe(runs[0]?.id);
         expect(page1.data[1]?.id).toBe(runs[1]?.id);
@@ -687,6 +711,7 @@ export function testBackend(options: TestBackendOptions): void {
           limit: 2,
           after: page1.pagination.next!, // oxlint-disable-line typescript/no-non-null-assertion
         });
+
         expect(page2.data).toHaveLength(2);
         expect(page2.data[0]?.id).toBe(runs[2]?.id);
         expect(page2.data[1]?.id).toBe(runs[3]?.id);
@@ -696,6 +721,7 @@ export function testBackend(options: TestBackendOptions): void {
           limit: 2,
           after: page2.pagination.next!, // oxlint-disable-line typescript/no-non-null-assertion
         });
+
         expect(page3.data).toHaveLength(1);
         expect(page3.data[0]?.id).toBe(runs[4]?.id);
         expect(page3.pagination.next).toBeNull();
@@ -704,6 +730,7 @@ export function testBackend(options: TestBackendOptions): void {
           limit: 2,
           before: page3.pagination.prev!, // oxlint-disable-line typescript/no-non-null-assertion
         });
+
         expect(page2Back.data).toHaveLength(2);
         expect(page2Back.data[0]?.id).toBe(runs[2]?.id);
         expect(page2Back.data[1]?.id).toBe(runs[3]?.id);
@@ -744,6 +771,7 @@ export function testBackend(options: TestBackendOptions): void {
         const pendingList = await backend.listWorkflowRuns({
           status: "pending",
         });
+
         expect(pendingList.data.map((r: WorkflowRun) => r.id)).toEqual([
           pendingRun.id,
         ]);
@@ -751,6 +779,7 @@ export function testBackend(options: TestBackendOptions): void {
         const completedList = await backend.listWorkflowRuns({
           status: "completed",
         });
+
         expect(completedList.data.map((r: WorkflowRun) => r.id)).toEqual([
           completedRun.id,
         ]);
@@ -758,6 +787,7 @@ export function testBackend(options: TestBackendOptions): void {
         const failedList = await backend.listWorkflowRuns({
           status: "failed",
         });
+
         expect(failedList.data.map((r: WorkflowRun) => r.id)).toEqual([
           failedRun.id,
         ]);
@@ -765,6 +795,7 @@ export function testBackend(options: TestBackendOptions): void {
         const canceledList = await backend.listWorkflowRuns({
           status: "canceled",
         });
+
         expect(canceledList.data).toHaveLength(0);
 
         await teardown(backend);
@@ -799,6 +830,7 @@ export function testBackend(options: TestBackendOptions): void {
           status: "failed",
           limit: 2,
         });
+
         expect(page1.data).toHaveLength(2);
         expect(page1.data[0]?.id).toBe(failedRuns[2]?.id);
         expect(page1.data[1]?.id).toBe(failedRuns[1]?.id);
@@ -809,6 +841,7 @@ export function testBackend(options: TestBackendOptions): void {
           limit: 2,
           after: page1.pagination.next!, // oxlint-disable-line typescript/no-non-null-assertion
         });
+
         expect(page2.data).toHaveLength(1);
         expect(page2.data[0]?.id).toBe(failedRuns[0]?.id);
         expect(page2.pagination.next).toBeNull();
@@ -848,6 +881,7 @@ export function testBackend(options: TestBackendOptions): void {
         const filtered = await backend.listWorkflowRuns({
           workflowName: "order-processor",
         });
+
         expect(filtered.data.map((r: WorkflowRun) => r.id)).toEqual([
           orderProcessor.id,
         ]);
@@ -855,6 +889,7 @@ export function testBackend(options: TestBackendOptions): void {
         const missing = await backend.listWorkflowRuns({
           workflowName: "no-such-workflow",
         });
+
         expect(missing.data).toHaveLength(0);
 
         await teardown(backend);
@@ -892,6 +927,7 @@ export function testBackend(options: TestBackendOptions): void {
           deadlineAt: null,
         });
         const failedTargetId = await claimAndFailNextPendingRun(backend);
+
         expect(failedTargetId).toBe(target.id);
 
         // Pending run with target name — should NOT match the "failed" filter.
@@ -912,6 +948,7 @@ export function testBackend(options: TestBackendOptions): void {
           status: "failed",
           workflowName: "order-processor",
         });
+
         expect(filtered.data.map((r: WorkflowRun) => r.id)).toEqual([
           target.id,
         ]);
@@ -993,6 +1030,7 @@ export function testBackend(options: TestBackendOptions): void {
         const backend = await setup();
 
         const pendingRun = await createPendingWorkflowRun(backend);
+
         expect(await backend.countWorkflowRuns()).toMatchObject({
           pending: 1,
           running: 0,
@@ -1003,6 +1041,7 @@ export function testBackend(options: TestBackendOptions): void {
           workerId,
           leaseDurationMs: 60_000,
         });
+
         expect(claimed?.id).toBe(pendingRun.id);
 
         expect(await backend.countWorkflowRuns()).toMatchObject({
@@ -1039,6 +1078,7 @@ export function testBackend(options: TestBackendOptions): void {
           workerId: firstWorker,
           leaseDurationMs: 60_000,
         });
+
         expect(claimed?.id).toBe(blockedRun.id);
         expect(claimed?.status).toBe("running");
         expect(claimed?.workerId).toBe(firstWorker);
@@ -1050,6 +1090,7 @@ export function testBackend(options: TestBackendOptions): void {
           workerId: secondWorker,
           leaseDurationMs: 10,
         });
+
         expect(blocked).toBeNull();
 
         await backend.completeWorkflowRun({
@@ -1063,6 +1104,7 @@ export function testBackend(options: TestBackendOptions): void {
           workerId: firstWorker,
           leaseDurationMs: 50,
         });
+
         expect(expiringClaim?.id).toBe(expiringRun.id);
         expect(expiringClaim?.availableAt).not.toBeNull();
 
@@ -1072,6 +1114,7 @@ export function testBackend(options: TestBackendOptions): void {
           workerId: secondWorker,
           leaseDurationMs: 10,
         });
+
         expect(reclaimed?.id).toBe(expiringRun.id);
         expect(reclaimed?.attempts).toBe(2);
         expect(reclaimed?.workerId).toBe(secondWorker);
@@ -1091,6 +1134,7 @@ export function testBackend(options: TestBackendOptions): void {
           leaseDurationMs: 50,
         });
         if (!runningClaim) throw new Error("expected claim");
+
         expect(runningClaim.id).toBe(running.id);
 
         await sleepUntilAfter(runningClaim.availableAt);
@@ -1101,6 +1145,7 @@ export function testBackend(options: TestBackendOptions): void {
           workerId: "worker-second",
           leaseDurationMs: 100,
         });
+
         expect(claimedFirst?.id).toBe(pending.id);
 
         // running claimed second
@@ -1108,6 +1153,7 @@ export function testBackend(options: TestBackendOptions): void {
           workerId: "worker-third",
           leaseDurationMs: 100,
         });
+
         expect(claimedSecond?.id).toBe(running.id);
 
         await teardown(backend);
@@ -1120,6 +1166,7 @@ export function testBackend(options: TestBackendOptions): void {
           workerId: randomUUID(),
           leaseDurationMs: 10,
         });
+
         expect(claimed).toBeNull();
 
         await teardown(backend);
@@ -1189,6 +1236,7 @@ export function testBackend(options: TestBackendOptions): void {
           workerId: claimed.workerId ?? "",
           output: null,
         });
+
         await expect(
           backend.sleepWorkflowRun({
             workflowRunId: claimed.id,
@@ -1205,6 +1253,7 @@ export function testBackend(options: TestBackendOptions): void {
           error: { message: "failed" },
           retryPolicy: DEFAULT_WORKFLOW_RETRY_POLICY,
         });
+
         await expect(
           backend.sleepWorkflowRun({
             workflowRunId: claimed.id,
@@ -1218,6 +1267,7 @@ export function testBackend(options: TestBackendOptions): void {
         await backend.cancelWorkflowRun({
           workflowRunId: claimed.id,
         });
+
         await expect(
           backend.sleepWorkflowRun({
             workflowRunId: claimed.id,
@@ -1302,6 +1352,7 @@ export function testBackend(options: TestBackendOptions): void {
           leaseDurationMs: 20,
         });
         if (!claimedChild) throw new Error("Expected child run to be claimed");
+
         expect(claimedChild.id).toBe(childRun.id);
 
         await backend.completeWorkflowRun({
@@ -1313,9 +1364,11 @@ export function testBackend(options: TestBackendOptions): void {
         const parentAfter = await backend.getWorkflowRun({
           workflowRunId: parentRun.id,
         });
+
         expect(parentAfter?.status).toBe("running");
         expect(parentAfter?.workerId).toBeNull();
         expect(parentAfter?.availableAt).not.toBeNull();
+
         if (!parentAfter?.availableAt) {
           throw new Error("Expected parent availableAt after child completion");
         }
@@ -1355,6 +1408,7 @@ export function testBackend(options: TestBackendOptions): void {
           data: { value: "arrived-early" },
           idempotencyKey: null,
         });
+
         expect(sendResult.workflowRunIds).toContain(run.id);
 
         const farFuture = new Date(Date.now() + 5 * 60 * 1000);
@@ -1367,9 +1421,11 @@ export function testBackend(options: TestBackendOptions): void {
         const runAfter = await backend.getWorkflowRun({
           workflowRunId: run.id,
         });
+
         expect(runAfter?.status).toBe("running");
         expect(runAfter?.workerId).toBeNull();
         expect(runAfter?.availableAt).not.toBeNull();
+
         if (!runAfter?.availableAt) {
           throw new Error("Expected availableAt after signal reconciliation");
         }
@@ -1394,7 +1450,9 @@ export function testBackend(options: TestBackendOptions): void {
           leaseDurationMs: 5 * 60 * 1000,
         });
         if (!parentRun) throw new Error("Expected parent run to be claimed");
+
         expect(parentRun.id).toBe(pendingParent.id);
+
         if (!parentRun.availableAt) {
           throw new Error("Expected parent availableAt while running");
         }
@@ -1435,6 +1493,7 @@ export function testBackend(options: TestBackendOptions): void {
           leaseDurationMs: 20,
         });
         if (!claimedChild) throw new Error("Expected child run to be claimed");
+
         expect(claimedChild.id).toBe(childRun.id);
 
         await backend.completeWorkflowRun({
@@ -1446,9 +1505,11 @@ export function testBackend(options: TestBackendOptions): void {
         const parentAfter = await backend.getWorkflowRun({
           workflowRunId: parentRun.id,
         });
+
         expect(parentAfter?.status).toBe("running");
         expect(parentAfter?.workerId).toBe(parentWorkerId);
         expect(parentAfter?.availableAt).not.toBeNull();
+
         if (!parentAfter?.availableAt) {
           throw new Error("Expected parent availableAt after child completion");
         }
@@ -1494,8 +1555,10 @@ export function testBackend(options: TestBackendOptions): void {
         expect(failed.startedAt).toBeNull(); // cleared on failure for retry
 
         expect(failed.availableAt).not.toBeNull();
+
         if (!failed.availableAt) throw new Error("Expected availableAt");
         const delayMs = failed.availableAt.getTime() - beforeFailTime;
+
         expect(delayMs).toBeGreaterThanOrEqual(900); // ~1s with some tolerance
         expect(delayMs).toBeLessThan(1500);
       });
@@ -1513,6 +1576,7 @@ export function testBackend(options: TestBackendOptions): void {
           leaseDurationMs: 20,
         });
         if (!claimed) throw new Error("Expected workflow run to be claimed");
+
         expect(claimed.attempts).toBe(1);
 
         const firstFailed = await backend.failWorkflowRun({
@@ -1533,6 +1597,7 @@ export function testBackend(options: TestBackendOptions): void {
           leaseDurationMs: 20,
         });
         if (!claimed) throw new Error("Expected workflow run to be claimed");
+
         expect(claimed.attempts).toBe(2);
 
         const beforeSecondFail = Date.now();
@@ -1548,6 +1613,7 @@ export function testBackend(options: TestBackendOptions): void {
         // second attempt should have ~2s backoff (1s * 2^1)
         if (!secondFailed.availableAt) throw new Error("Expected availableAt");
         const delayMs = secondFailed.availableAt.getTime() - beforeSecondFail;
+
         expect(delayMs).toBeGreaterThanOrEqual(1900); // ~2s with some tolerance
         expect(delayMs).toBeLessThan(2500);
 
@@ -1591,6 +1657,7 @@ export function testBackend(options: TestBackendOptions): void {
           leaseDurationMs: 20,
         });
         if (!claimedChild) throw new Error("Expected child run to be claimed");
+
         expect(claimedChild.id).toBe(childRun.id);
 
         const failedChild = await backend.failWorkflowRun({
@@ -1599,14 +1666,17 @@ export function testBackend(options: TestBackendOptions): void {
           error: { message: "transient child error" },
           retryPolicy: RESCHEDULING_RETRY_POLICY,
         });
+
         expect(failedChild.status).toBe("pending");
 
         const parentAfter = await backend.getWorkflowRun({
           workflowRunId: parentRun.id,
         });
+
         expect(parentAfter?.status).toBe("running");
         expect(parentAfter?.workerId).toBeNull();
         expect(parentAfter?.availableAt).not.toBeNull();
+
         if (!parentAfter?.availableAt) {
           throw new Error("Expected parent availableAt after child retry");
         }
@@ -1690,6 +1760,7 @@ export function testBackend(options: TestBackendOptions): void {
           config: expected.config,
           context: expected.context,
         });
+
         expect(created.id).toHaveLength(36);
         expect(deltaSeconds(created.startedAt)).toBeLessThan(1);
         expect(deltaSeconds(created.createdAt)).toBeLessThan(1);
@@ -1699,6 +1770,7 @@ export function testBackend(options: TestBackendOptions): void {
         expected.startedAt = created.startedAt;
         expected.createdAt = created.createdAt;
         expected.updatedAt = created.updatedAt;
+
         expect(created).toEqual(expected);
       });
 
@@ -1719,6 +1791,7 @@ export function testBackend(options: TestBackendOptions): void {
         const attempts = await backend.listStepAttempts({
           workflowRunId: workflowRun.id,
         });
+
         expect(attempts.data).toHaveLength(0);
       });
 
@@ -1747,6 +1820,7 @@ export function testBackend(options: TestBackendOptions): void {
         const attempts = await backend.listStepAttempts({
           workflowRunId: workflowRun.id,
         });
+
         expect(attempts.data).toHaveLength(0);
       });
     });
@@ -1767,6 +1841,7 @@ export function testBackend(options: TestBackendOptions): void {
         const got = await backend.getStepAttempt({
           stepAttemptId: created.id,
         });
+
         expect(got?.stepIndex).toBeNull();
         expect(got).toEqual(created);
       });
@@ -1810,6 +1885,7 @@ export function testBackend(options: TestBackendOptions): void {
         const fetched = await backend.getStepAttempt({
           stepAttemptId: stepAttempt.id,
         });
+
         expect(fetched?.childWorkflowRunNamespaceId).toBe(childRun.namespaceId);
         expect(fetched?.childWorkflowRunId).toBe(childRun.id);
       });
@@ -1925,6 +2001,7 @@ export function testBackend(options: TestBackendOptions): void {
         const listedStepNames = listed.data.map(
           (step: StepAttempt) => step.stepName,
         );
+
         expect(listedStepNames).toEqual([first.stepName, second.stepName]);
       });
 
@@ -1949,6 +2026,7 @@ export function testBackend(options: TestBackendOptions): void {
           workflowRunId: claimed.id,
           limit: 2,
         });
+
         expect(page1.data).toHaveLength(2);
         expect(page1.data[0]?.stepName).toBe("step-0");
         expect(page1.data[1]?.stepName).toBe("step-1");
@@ -1961,6 +2039,7 @@ export function testBackend(options: TestBackendOptions): void {
           limit: 2,
           after: page1.pagination.next!, // oxlint-disable-line typescript/no-non-null-assertion
         });
+
         expect(page2.data).toHaveLength(2);
         expect(page2.data[0]?.stepName).toBe("step-2");
         expect(page2.data[1]?.stepName).toBe("step-3");
@@ -1973,6 +2052,7 @@ export function testBackend(options: TestBackendOptions): void {
           limit: 2,
           after: page2.pagination.next!, // oxlint-disable-line typescript/no-non-null-assertion
         });
+
         expect(page3.data).toHaveLength(1);
         expect(page3.data[0]?.stepName).toBe("step-4");
         expect(page3.pagination.next).toBeNull();
@@ -1984,6 +2064,7 @@ export function testBackend(options: TestBackendOptions): void {
           limit: 2,
           before: page3.pagination.prev!, // oxlint-disable-line typescript/no-non-null-assertion
         });
+
         expect(page2Back.data).toHaveLength(2);
         expect(page2Back.data[0]?.stepName).toBe("step-2");
         expect(page2Back.data[1]?.stepName).toBe("step-3");
@@ -1996,6 +2077,7 @@ export function testBackend(options: TestBackendOptions): void {
         const listed = await backend.listStepAttempts({
           workflowRunId: claimed.id,
         });
+
         expect(listed.data).toHaveLength(0);
         expect(listed.pagination.next).toBeNull();
         expect(listed.pagination.prev).toBeNull();
@@ -2016,6 +2098,7 @@ export function testBackend(options: TestBackendOptions): void {
           workflowRunId: claimed.id,
           limit: 1,
         });
+
         expect(listed.data).toHaveLength(1);
         expect(listed.pagination.next).toBeNull();
         expect(listed.pagination.prev).toBeNull();
@@ -2054,11 +2137,13 @@ export function testBackend(options: TestBackendOptions): void {
           workerId: claimed.workerId!, // oxlint-disable-line typescript/no-non-null-assertion
           output,
         });
+
         expect(completedAgain).toEqual(completed);
 
         const fetched = await backend.getStepAttempt({
           stepAttemptId: created.id,
         });
+
         expect(fetched?.status).toBe("completed");
         expect(fetched?.output).toEqual(output);
         expect(fetched?.error).toBeNull();
@@ -2154,11 +2239,13 @@ export function testBackend(options: TestBackendOptions): void {
           workerId: claimed.workerId!, // oxlint-disable-line typescript/no-non-null-assertion
           error,
         });
+
         expect(failedAgain).toEqual(failed);
 
         const fetched = await backend.getStepAttempt({
           stepAttemptId: created.id,
         });
+
         expect(fetched?.status).toBe("failed");
         expect(fetched?.error).toEqual(error);
         expect(fetched?.output).toBeNull();
@@ -2291,12 +2378,14 @@ export function testBackend(options: TestBackendOptions): void {
           workerId: randomUUID(),
           leaseDurationMs: 1000,
         });
+
         expect(claimed).toBeNull();
 
         // verify it was marked as failed
         const failed = await backend.getWorkflowRun({
           workflowRunId: created.id,
         });
+
         expect(failed?.status).toBe("failed");
         expect(failed?.error).toEqual({
           message: "Workflow run deadline exceeded",
@@ -2329,6 +2418,7 @@ export function testBackend(options: TestBackendOptions): void {
           workerId,
           leaseDurationMs: 100,
         });
+
         expect(claimed).not.toBeNull();
 
         // should mark as permanently failed since retry backoff (1s) would exceed deadline (500ms)
@@ -2369,6 +2459,7 @@ export function testBackend(options: TestBackendOptions): void {
           workerId,
           leaseDurationMs: 100,
         });
+
         expect(claimed).not.toBeNull();
 
         // should reschedule since retry backoff (1s) is before deadline (5s
@@ -2392,6 +2483,7 @@ export function testBackend(options: TestBackendOptions): void {
         const backend = await setup();
 
         const created = await createPendingWorkflowRun(backend);
+
         expect(created.status).toBe("pending");
 
         const canceled = await backend.cancelWorkflowRun({
@@ -2411,6 +2503,7 @@ export function testBackend(options: TestBackendOptions): void {
         const backend = await setup();
 
         const created = await createClaimedWorkflowRun(backend);
+
         expect(created.status).toBe("running");
         expect(created.workerId).not.toBeNull();
 
@@ -2438,6 +2531,7 @@ export function testBackend(options: TestBackendOptions): void {
           workerId: claimed.workerId ?? "",
           availableAt: sleepUntil,
         });
+
         expect(parked.status).toBe("running");
         expect(parked.workerId).toBeNull();
 
@@ -2533,11 +2627,13 @@ export function testBackend(options: TestBackendOptions): void {
         const firstCancel = await backend.cancelWorkflowRun({
           workflowRunId: created.id,
         });
+
         expect(firstCancel.status).toBe("canceled");
 
         const secondCancel = await backend.cancelWorkflowRun({
           workflowRunId: created.id,
         });
+
         expect(secondCancel.status).toBe("canceled");
         expect(secondCancel.id).toBe(firstCancel.id);
 
@@ -2588,6 +2684,7 @@ export function testBackend(options: TestBackendOptions): void {
           data: { value: 42 },
           idempotencyKey: null,
         });
+
         expect(result.workflowRunIds).toEqual([]);
       });
 
@@ -2615,6 +2712,7 @@ export function testBackend(options: TestBackendOptions): void {
 
             for (const handle of [canceledHandle, activeHandle]) {
               if (!handle) continue;
+
               await expect(
                 isolatedBackend.getWorkflowRun({
                   workflowRunId: handle.workflowRun.id,
@@ -2651,6 +2749,7 @@ export function testBackend(options: TestBackendOptions): void {
                 data: { approved: true },
               });
             }
+
             await expect(
               isolatedBackend.getWorkflowRun({
                 workflowRunId: canceledHandle.workflowRun.id,
@@ -2701,11 +2800,13 @@ export function testBackend(options: TestBackendOptions): void {
         const delivered = await backend.getSignalDelivery({
           stepAttemptId: step.id,
         });
+
         expect(delivered).toEqual({ approved: true });
 
         const wokenRun = await backend.getWorkflowRun({
           workflowRunId: run.id,
         });
+
         expect(wokenRun).not.toBeNull();
         // oxlint-disable-next-line typescript/no-non-null-assertion
         expect(wokenRun!.availableAt).not.toBeNull();
@@ -2748,6 +2849,7 @@ export function testBackend(options: TestBackendOptions): void {
         });
 
         expect(result.workflowRunIds).toHaveLength(3);
+
         for (const run of runs) {
           expect(result.workflowRunIds).toContain(run.id);
         }
@@ -2783,6 +2885,7 @@ export function testBackend(options: TestBackendOptions): void {
         });
 
         expect(first.workflowRunIds).toEqual([run.id]);
+
         await backend.cancelWorkflowRun({ workflowRunId: run.id });
 
         const second = await backend.sendSignal({
@@ -2832,6 +2935,7 @@ export function testBackend(options: TestBackendOptions): void {
         const delivered = await backend.getSignalDelivery({
           stepAttemptId: step.id,
         });
+
         expect(delivered).toEqual({ first: true });
       });
 
@@ -2875,6 +2979,7 @@ export function testBackend(options: TestBackendOptions): void {
         const delivered = await backend.getSignalDelivery({
           stepAttemptId: step.id,
         });
+
         expect(delivered).toEqual({ original: true });
       });
     });
@@ -2898,6 +3003,7 @@ export function testBackend(options: TestBackendOptions): void {
         const result = await backend.getSignalDelivery({
           stepAttemptId: step.id,
         });
+
         expect(result).toBeUndefined();
       });
 
@@ -2933,11 +3039,13 @@ export function testBackend(options: TestBackendOptions): void {
           workflowRunId: run.id,
         });
         const step = steps.data.find((s) => s.stepName === "wait-step");
+
         expect(step).toBeDefined();
 
         const result = await backend.getSignalDelivery({
           stepAttemptId: step!.id, // oxlint-disable-line typescript/no-non-null-assertion
         });
+
         expect(result).toBeNull();
       });
     });

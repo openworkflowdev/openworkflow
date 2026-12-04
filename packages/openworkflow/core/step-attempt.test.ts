@@ -207,21 +207,25 @@ describe("normalizeStepOutput", () => {
 
   test("passes through object values", () => {
     const obj = { foo: "bar", nested: { baz: 123 } };
+
     expect(normalizeStepOutput(obj)).toBe(obj);
   });
 
   test("passes through array values", () => {
     const arr = [1, 2, 3];
+
     expect(normalizeStepOutput(arr)).toBe(arr);
   });
 
   test("passes through empty object", () => {
     const obj = {};
+
     expect(normalizeStepOutput(obj)).toBe(obj);
   });
 
   test("passes through empty array", () => {
     const arr: unknown[] = [];
+
     expect(normalizeStepOutput(arr)).toBe(arr);
   });
 });
@@ -261,8 +265,10 @@ describe("calculateDateFromDuration", () => {
     const after = Date.now();
 
     expect(result.ok).toBe(true);
+
     if (result.ok) {
       const resumeTime = result.value.getTime();
+
       expect(resumeTime).toBeGreaterThanOrEqual(before + 1000);
       expect(resumeTime).toBeLessThanOrEqual(after + 1000);
     }
@@ -273,6 +279,7 @@ describe("calculateDateFromDuration", () => {
     const result = calculateDateFromDuration("invalid");
 
     expect(result.ok).toBe(false);
+
     if (!result.ok) {
       expect(result.error).toBeInstanceOf(Error);
     }

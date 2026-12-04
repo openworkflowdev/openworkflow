@@ -20,6 +20,7 @@ export function testWorkflowSchedules(options: TestBackendOptions): void {
       backend = await options.setup();
       ow = new OpenWorkflow({ backend });
     });
+
     afterEach(async () => {
       await options.teardown(backend);
     });
@@ -31,16 +32,23 @@ export function testWorkflowSchedules(options: TestBackendOptions): void {
         { accountId: "other" },
         config,
       );
+
       expect(replaced.nextRunAt).toEqual(first.nextRunAt);
+
       const before = new Date(Date.now() + 86_400_000);
+
       expect(await backend.enqueueScheduledRuns({ before, limit: 100 })).toBe(
         1,
       );
+
       const advanced = await ow.schedules.get(first.id);
       const repeated = await ow.scheduleWorkflow(spec, input, config);
+
       expect(repeated.nextRunAt).toEqual(advanced?.nextRunAt);
       expect(repeated.createdAt).toEqual(first.createdAt);
+
       const runPage = await backend.listWorkflowRuns({});
+
       expect(runPage.data[0]).toMatchObject({
         workflowScheduleId: first.id,
         version: null,
@@ -57,24 +65,32 @@ export function testWorkflowSchedules(options: TestBackendOptions): void {
           backend.enqueueScheduledRuns({ before, limit: 100 }),
         ),
       );
+
       expect(results.reduce((sum, count) => sum + count, 0)).toBe(1);
       expect(await backend.enqueueScheduledRuns({ before, limit: 100 })).toBe(
         0,
       );
+
       const runPage = await backend.listWorkflowRuns({});
+
       expect(runPage.data).toHaveLength(1);
+
       const advanced = await ow.schedules.get(schedule.id);
+
       expect(advanced?.nextRunAt?.getTime()).toBeGreaterThan(before.getTime());
     });
 
     test("pause clears the next time, registration preserves it, and resume starts in the future", async () => {
       const schedule = await ow.scheduleWorkflow(spec, input, config);
       const paused = await ow.schedules.pause(schedule.id);
+
       expect(paused.nextRunAt).toBeNull();
       expect(await ow.schedules.pause(schedule.id)).toEqual(paused);
+
       const replaced = await ow.scheduleWorkflow(spec, input, {
         cron: "15 * * * *",
       });
+
       expect(replaced.nextRunAt).toBeNull();
       expect(
         await backend.enqueueScheduledRuns({
@@ -82,8 +98,10 @@ export function testWorkflowSchedules(options: TestBackendOptions): void {
           limit: 100,
         }),
       ).toBe(0);
+
       const now = Date.now();
       const resumed = await ow.schedules.resume(schedule.id);
+
       expect(resumed.nextRunAt?.getTime()).toBeGreaterThan(now);
       expect(resumed.nextRunAt?.getUTCMinutes()).toBe(15);
       expect(await ow.schedules.resume(schedule.id)).toEqual(resumed);
@@ -95,13 +113,18 @@ export function testWorkflowSchedules(options: TestBackendOptions): void {
       await backend.enqueueScheduledRuns({ before, limit: 100 });
       await ow.schedules.delete(schedule.id);
       await ow.schedules.delete(schedule.id);
+
       expect(await ow.schedules.get(schedule.id)).toBeNull();
       expect(await backend.enqueueScheduledRuns({ before, limit: 100 })).toBe(
         0,
       );
+
       const runPage = await backend.listWorkflowRuns({});
+
       expect(runPage.data[0]?.workflowScheduleId).toBe(schedule.id);
+
       const schedulePage = await ow.schedules.list();
+
       expect(schedulePage.data).toEqual([]);
     });
 
@@ -114,11 +137,14 @@ export function testWorkflowSchedules(options: TestBackendOptions): void {
       const changed = await ow.scheduleWorkflow(spec, input, {
         cron: "15 * * * *",
       });
+
       expect(changed.nextRunAt?.getUTCMinutes()).toBe(15);
+
       const timezone = await ow.scheduleWorkflow(spec, input, {
         cron: "0 9 * * *",
         timezone: "Asia/Kolkata",
       });
+
       expect(timezone.nextRunAt?.getUTCHours()).toBe(3);
       expect(timezone.nextRunAt?.getUTCMinutes()).toBe(30);
     });
@@ -127,15 +153,19 @@ export function testWorkflowSchedules(options: TestBackendOptions): void {
       for (const id of ["a", "b", "c"])
         await ow.scheduleWorkflow(spec, input, { id, cron: "* * * * * *" });
       const before = new Date(Date.now() + 5 * 365 * 86_400_000);
+
       expect(await backend.enqueueScheduledRuns({ before, limit: 2 })).toBe(2);
       expect(await backend.enqueueScheduledRuns({ before, limit: 2 })).toBe(1);
       expect(await backend.enqueueScheduledRuns({ before, limit: 2 })).toBe(0);
+
       const runPage = await backend.listWorkflowRuns({});
+
       expect(
         runPage.data
           .map((run) => run.workflowScheduleId)
           .toSorted((a, b) => (a ?? "").localeCompare(b ?? "")),
       ).toEqual(["a", "b", "c"]);
+
       const schedulePage = await ow.schedules.list();
       for (const schedule of schedulePage.data)
         expect(schedule.nextRunAt?.getTime()).toBeGreaterThan(before.getTime());
@@ -145,23 +175,31 @@ export function testWorkflowSchedules(options: TestBackendOptions): void {
       for (const id of ["a", "b", "c"])
         await ow.scheduleWorkflow(spec, input, { ...config, id });
       const first = await ow.schedules.list({ limit: 2 });
+
       expect(first.data.map((item) => item.id)).toEqual(["a", "b"]);
+
       const second = await ow.schedules.list({
         limit: 2,
         after: first.pagination.next ?? "",
       });
+
       expect(second.data.map((item) => item.id)).toEqual(["c"]);
+
       const previous = await ow.schedules.list({
         limit: 2,
         before: second.pagination.prev ?? "",
       });
+
       expect(previous.data.map((item) => item.id)).toEqual(["a", "b"]);
+
       const other = await options.setup();
       try {
         expect(
           await other.getWorkflowSchedule({ workflowScheduleId: "a" }),
         ).toBeNull();
+
         const otherPage = await other.listWorkflowSchedules({});
+
         expect(otherPage.data).toEqual([]);
         expect(
           await other.enqueueScheduledRuns({

@@ -71,6 +71,7 @@ describe("sqlite", () => {
         const result = tempDb.prepare("SELECT 1 AS value;").get() as {
           value: number;
         };
+
         expect(result.value).toBe(1);
       } finally {
         tempDb.close();
@@ -87,6 +88,7 @@ describe("sqlite", () => {
   describe("migrations()", () => {
     test("returns migration SQL statements with correct table names", () => {
       const migs = migrations();
+
       expect(migs.length).toBeGreaterThan(0);
 
       // Check that migrations reference the openworkflow_migrations table
@@ -106,6 +108,7 @@ describe("sqlite", () => {
 
       // Migration 1 should create workflow_runs and step_attempts
       const migration1 = migs[1];
+
       expect(migration1).toContain(
         'CREATE TABLE IF NOT EXISTS "workflow_runs"',
       );
@@ -120,22 +123,26 @@ describe("sqlite", () => {
       // First migration
       migrate(db);
       const version1 = getMigrationVersion(db);
+
       expect(version1).toBeGreaterThanOrEqual(0);
 
       // Second migration - should not cause errors
       migrate(db);
       const version2 = getMigrationVersion(db);
+
       expect(version2).toBe(version1); // Version should not change
 
       // Third migration - should still work
       migrate(db);
       const version3 = getMigrationVersion(db);
+
       expect(version3).toBe(version1);
     });
 
     test("tracks migration versions correctly", () => {
       // Before migration, version should be -1 (table doesn't exist)
       let version = getMigrationVersion(db);
+
       expect(version).toBe(-1);
 
       // After migration, version should be the latest migration version
@@ -144,6 +151,7 @@ describe("sqlite", () => {
 
       const allMigrations = migrations();
       const expectedLatestVersion = allMigrations.length - 1;
+
       expect(version).toBe(expectedLatestVersion);
     });
 
@@ -158,6 +166,7 @@ describe("sqlite", () => {
 
       const allMigrations = migrations();
       const expectedLatestVersion = allMigrations.length - 1;
+
       expect(getMigrationVersion(db)).toBe(expectedLatestVersion);
     });
 
@@ -172,6 +181,7 @@ describe("sqlite", () => {
       `);
 
       let version = getMigrationVersion(db);
+
       expect(version).toBe(0);
 
       // Run migrate - should apply remaining migrations
@@ -180,6 +190,7 @@ describe("sqlite", () => {
 
       const allMigrations = migrations();
       const expectedLatestVersion = allMigrations.length - 1;
+
       expect(version).toBe(expectedLatestVersion);
     });
 
@@ -205,6 +216,7 @@ describe("sqlite", () => {
 
       db.exec("ALTER TABLE step_attempts DROP COLUMN step_index");
       migrate(db);
+
       expect(getMigrationVersion(db)).toBe(migrations().length - 1);
     });
 
@@ -264,6 +276,7 @@ describe("sqlite", () => {
             : setTimeout(100));
           db.exec("COMMIT");
           await Promise.all(workers.map((worker) => worker.completed));
+
           expect(getMigrationVersion(db)).toBe(migrations().length - 1);
         } finally {
           try {
@@ -291,6 +304,7 @@ describe("sqlite", () => {
       `,
         )
         .get() as { count: number };
+
       expect(migrationsCheck.count).toBe(1);
 
       // Check that workflow_runs table exists
@@ -304,6 +318,7 @@ describe("sqlite", () => {
       `,
         )
         .get() as { count: number };
+
       expect(workflowRunsCheck.count).toBe(1);
 
       // Check that step_attempts table exists
@@ -317,6 +332,7 @@ describe("sqlite", () => {
       `,
         )
         .get() as { count: number };
+
       expect(stepAttemptsCheck.count).toBe(1);
     });
   });
@@ -336,8 +352,10 @@ describe("sqlite", () => {
       const expectedLatestVersion = allMigrations.length - 1;
 
       expect(versions).toHaveLength(expectedLatestVersion + 1);
+
       for (let i = 0; i <= expectedLatestVersion; i++) {
         const version = versions[i];
+
         expect(version).toBeDefined();
         expect(version?.version).toBe(i);
       }
@@ -361,6 +379,7 @@ describe("sqlite", () => {
       const countResult = versionStmt.get() as { count: number };
       const allMigrations = migrations();
       const expectedCount = allMigrations.length;
+
       expect(countResult.count).toBe(expectedCount);
     });
   });

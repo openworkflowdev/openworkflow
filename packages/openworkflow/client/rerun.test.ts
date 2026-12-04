@@ -11,6 +11,7 @@ vi.setConfig({ testTimeout: 15_000 });
 describe.each(["sqlite", "postgres"])("reruns (%s)", (database) => {
   let backend: BackendSqlite | BackendPostgres;
   let client: OpenWorkflow;
+
   beforeEach(async () => {
     backend =
       database === "sqlite"
@@ -18,6 +19,7 @@ describe.each(["sqlite", "postgres"])("reruns (%s)", (database) => {
         : await createTestBackend();
     client = new OpenWorkflow({ backend });
   });
+
   afterEach(async () => {
     vi.restoreAllMocks();
     if (database === "sqlite") await backend.stop();
@@ -81,13 +83,16 @@ describe.each(["sqlite", "postgres"])("reruns (%s)", (database) => {
       { idempotencyKey: "request" },
     );
     const source = await finish(original.workflowRun.id);
+
     expect(source.status).toBe("failed");
+
     const sourceHistory = await history(source.id);
     const read = sourceHistory.find((step) => step.stepName === "read");
     assert.ok(read);
     const rerun = await client.rerunWorkflowRun(source.id, {
       fromStep: "write",
     });
+
     expect(rerun).toMatchObject({
       input: { value: 42 },
       version: "v1",
@@ -100,7 +105,9 @@ describe.each(["sqlite", "postgres"])("reruns (%s)", (database) => {
       parentStepAttemptNamespaceId: null,
       parentStepAttemptId: null,
     });
+
     const copied = await history(rerun.id);
+
     expect(copied).toHaveLength(1);
     expect(copied[0]).toEqual({
       ...read,
@@ -115,9 +122,12 @@ describe.each(["sqlite", "postgres"])("reruns (%s)", (database) => {
     const recovered = await client.rerunWorkflowRun(rerun.id, {
       fromStep: "write",
     });
+
     await expect(finish(recovered.id)).resolves.toMatchObject({ output: 42 });
     expect(calls).toEqual({ read: 1, write: 5 });
+
     const fresh = await client.rerunWorkflowRun(recovered.id);
+
     expect(await history(fresh.id)).toEqual([]);
     expect(fresh.context).toBeNull();
     await expect(finish(fresh.id)).resolves.toMatchObject({ output: 42 });
@@ -220,18 +230,23 @@ describe.each(["sqlite", "postgres"])("reruns (%s)", (database) => {
       fromStep: "target",
       context,
     });
+
     expect(rerun.context).toEqual({
       ...context,
       rerunStepIndices: { caught: 0, unfinished: 1 },
     });
     expect(context).toEqual({ traceContext: { traceparent: "new-trace" } });
+
     const copies = await history(rerun.id);
+
     expect(copies.map((step) => step.stepName).toSorted()).toEqual(
       saved.map((step) => step.stepName).toSorted(),
     );
+
     for (const step of copies) {
       const original = saved.find((entry) => entry.stepName === step.stepName);
       assert.ok(original);
+
       expect(step.id).not.toBe(original.id);
       expect(step.id).toMatch(
         /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
@@ -246,10 +261,13 @@ describe.each(["sqlite", "postgres"])("reruns (%s)", (database) => {
     const chained = await client.rerunWorkflowRun(rerun.id, {
       fromStep: "third",
     });
+
     expect(chained.context).toEqual({
       rerunStepIndices: { caught: 0, unfinished: 1 },
     });
+
     const chainedHistory = await history(chained.id);
+
     expect(chainedHistory.map((step) => step.stepName).toSorted()).toEqual([
       "first",
       "second",
@@ -277,6 +295,7 @@ describe.each(["sqlite", "postgres"])("reruns (%s)", (database) => {
     const rerun = await client.rerunWorkflowRun(source.workflowRun.id, {
       fromStep: "target",
     });
+
     expect(rerun.context).toEqual({ rerunStepIndices: { error: 0 } });
     await expect(finish(rerun.id)).resolves.toMatchObject({ output: "ok" });
     expect(failures).toBe(2);
@@ -285,6 +304,7 @@ describe.each(["sqlite", "postgres"])("reruns (%s)", (database) => {
     const chained = await client.rerunWorkflowRun(rerun.id, {
       fromStep: "error",
     });
+
     expect(await history(chained.id)).toEqual([]);
     expect(chained.context).toBeNull();
     await expect(finish(chained.id)).resolves.toMatchObject({ output: "ok" });
@@ -309,26 +329,34 @@ describe.each(["sqlite", "postgres"])("reruns (%s)", (database) => {
     const worker = client.newWorker();
     await worker.tick();
     await worker.stop();
+
     expect(await history(original.workflowRun.id)).toMatchObject([
       { kind: "signal-wait", status: "running", context: { signal: "reply" } },
     ]);
+
     const delivery = await client.sendSignal({
       signal: "reply",
       data: { value: 42 },
       idempotencyKey: "delivery",
     });
+
     expect(delivery.workflowRunIds).toEqual([original.workflowRun.id]);
+
     await finish(original.workflowRun.id);
     const rerun = await client.rerunWorkflowRun(original.workflowRun.id, {
       fromStep: "target",
     });
     const copied = await history(rerun.id);
+
     expect(copied).toHaveLength(1);
+
     const savedWait = copied[0];
     assert.ok(savedWait);
+
     await expect(
       backend.getSignalDelivery({ stepAttemptId: savedWait.id }),
     ).resolves.toBeUndefined();
+
     if (backend instanceof BackendSqlite) {
       backend["db"]
         .prepare('DELETE FROM "workflow_signals" WHERE "workflow_run_id" = ?')
@@ -342,6 +370,7 @@ describe.each(["sqlite", "postgres"])("reruns (%s)", (database) => {
       await pg`DELETE FROM ${backend["workflowRunsTable"]()} WHERE "id" = ${original.workflowRun.id}`;
     }
     const deliveries = vi.spyOn(backend, "getSignalDelivery");
+
     await expect(finish(rerun.id)).resolves.toMatchObject({
       status: "completed",
       output: { data: { value: 42 } },
@@ -396,10 +425,13 @@ describe.each(["sqlite", "postgres"])("reruns (%s)", (database) => {
     } finally {
       restore();
     }
+
     expect(await backend.listWorkflowRuns({})).toEqual(before);
+
     const rerun = await client.rerunWorkflowRun(original.workflowRun.id, {
       fromStep: "target",
     });
+
     expect(await history(rerun.id)).toHaveLength(1);
   });
 
@@ -425,28 +457,35 @@ describe.each(["sqlite", "postgres"])("reruns (%s)", (database) => {
     );
     const original = await parent.run();
     const failed = await finish(original.workflowRun.id);
+
     expect(failed.status).toBe("failed");
+
     broken = false;
     const rerun = await client.rerunWorkflowRun(failed.id, {
       fromStep: "child",
     });
+
     await expect(finish(rerun.id)).resolves.toMatchObject({
       output: "child result",
     });
     expect(childCalls).toBe(2);
+
     const priorSteps = await backend.listStepAttempts({
       workflowRunId: rerun.id,
     });
     const later = await client.rerunWorkflowRun(rerun.id, {
       fromStep: "after-child",
     });
+
     await expect(finish(later.id)).resolves.toMatchObject({
       output: "child result",
     });
     expect(childCalls).toBe(2);
+
     const laterSteps = await backend.listStepAttempts({
       workflowRunId: later.id,
     });
+
     expect(
       laterSteps.data.find((step) => step.kind === "workflow")
         ?.childWorkflowRunId,
@@ -471,17 +510,22 @@ describe.each(["sqlite", "postgres"])("reruns (%s)", (database) => {
       },
     );
     const original = await workflow.run();
+
     await expect(finish(original.workflowRun.id)).resolves.toMatchObject({
       status: "completed",
     });
+
     const rerun = await client.rerunWorkflowRun(original.workflowRun.id, {
       fromStep: "last",
     });
+
     await expect(finish(rerun.id)).resolves.toMatchObject({ output: null });
     expect(send).toHaveBeenCalledTimes(1);
+
     const again = await client.rerunWorkflowRun(rerun.id, {
       fromStep: "notice",
     });
+
     await expect(finish(again.id)).resolves.toMatchObject({
       status: "completed",
     });
@@ -493,28 +537,35 @@ describe.each(["sqlite", "postgres"])("reruns (%s)", (database) => {
       step.sleep("wait", "1h"),
     );
     const original = await workflow.run();
+
     await expect(
       client.rerunWorkflowRun(original.workflowRun.id),
     ).rejects.toThrow("Only finished");
+
     const worker = client.newWorker();
     await worker.tick();
     await worker.stop();
+
     expect(await history(original.workflowRun.id)).toMatchObject([
       { stepName: "wait", kind: "sleep", status: "running" },
     ]);
     await expect(
       client.rerunWorkflowRun(original.workflowRun.id),
     ).rejects.toThrow("Only finished");
+
     await client.cancelWorkflowRun(original.workflowRun.id);
+
     await expect(
       client.rerunWorkflowRun(original.workflowRun.id, { fromStep: "missing" }),
     ).rejects.toThrow("does not exist");
     await expect(client.rerunWorkflowRun("missing")).rejects.toThrow(
       "does not exist",
     );
+
     const rerun = await client.rerunWorkflowRun(original.workflowRun.id, {
       fromStep: "wait",
     });
+
     expect(rerun.status).toBe("pending");
   });
 
@@ -531,7 +582,9 @@ describe.each(["sqlite", "postgres"])("reruns (%s)", (database) => {
       );
       const original = await workflow.run();
       const source = await finish(original.workflowRun.id);
+
       expect(source.status).toBe("completed");
+
       if (backend instanceof BackendSqlite) {
         backend["db"]
           .prepare(
@@ -554,6 +607,7 @@ describe.each(["sqlite", "postgres"])("reruns (%s)", (database) => {
       expect(await backend.listWorkflowRuns({})).toEqual(before);
 
       const rerun = await client.rerunWorkflowRun(source.id);
+
       expect(await history(rerun.id)).toEqual([]);
       await expect(finish(rerun.id)).resolves.toMatchObject({
         status: "completed",

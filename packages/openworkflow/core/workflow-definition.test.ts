@@ -35,6 +35,7 @@ describe("defineWorkflow", () => {
 describe("isWorkflow", () => {
   test("returns true for valid workflow objects", () => {
     const workflow = defineWorkflow({ name: "test" }, () => "done");
+
     expect(isWorkflow(workflow)).toBe(true);
   });
 

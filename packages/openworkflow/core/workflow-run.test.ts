@@ -27,6 +27,7 @@ describe("validateInput", () => {
     const result = await validateInput(null, input);
 
     expect(result.success).toBe(true);
+
     if (result.success) {
       expect(result.value).toBe(input);
     }
@@ -37,6 +38,7 @@ describe("validateInput", () => {
     const result = await validateInput(undefined, input);
 
     expect(result.success).toBe(true);
+
     if (result.success) {
       expect(result.value).toBe(input);
     }
@@ -54,6 +56,7 @@ describe("validateInput", () => {
     const result = await validateInput(schema, input);
 
     expect(result.success).toBe(true);
+
     if (result.success) {
       expect(result.value).toEqual({ name: "test" });
     }
@@ -70,6 +73,7 @@ describe("validateInput", () => {
     const result = await validateInput(schema, "42");
 
     expect(result.success).toBe(true);
+
     if (result.success) {
       expect(result.value).toBe(42);
     }
@@ -85,6 +89,7 @@ describe("validateInput", () => {
     const result = await validateInput(schema, "bad input");
 
     expect(result.success).toBe(false);
+
     if (!result.success) {
       expect(result.error).toBe("Invalid input");
     }
@@ -106,6 +111,7 @@ describe("validateInput", () => {
     });
 
     expect(result.success).toBe(false);
+
     if (!result.success) {
       expect(result.error).toBe("Invalid email format; Age must be positive");
     }
@@ -121,6 +127,7 @@ describe("validateInput", () => {
     const result = await validateInput(schema, "test");
 
     expect(result.success).toBe(false);
+
     if (!result.success) {
       expect(result.error).toBe("Validation failed");
     }
@@ -142,6 +149,7 @@ describe("validateInput", () => {
     const result = await validateInput(schema, "hello");
 
     expect(result.success).toBe(true);
+
     if (result.success) {
       expect(result.value).toBe("HELLO");
     }
@@ -152,6 +160,7 @@ describe("validateInput", () => {
     const result = await validateInput(null, undefined);
 
     expect(result.success).toBe(true);
+
     if (result.success) {
       expect(result.value).toBeUndefined();
     }
@@ -194,6 +203,7 @@ describe("resolveCancelWorkflowRunConflict", () => {
 
   test("returns the existing run when already canceled", () => {
     const run = makeWorkflowRun("canceled");
+
     expect(resolveCancelWorkflowRunConflict("wr-1", run)).toBe(run);
   });
 

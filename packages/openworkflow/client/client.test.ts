@@ -63,6 +63,7 @@ describe("OpenWorkflow", () => {
         const handle = await workflow.run(input);
 
         expect(handle.workflowRun.input).toEqual(input);
+
         await handle.cancel();
       });
 
@@ -101,6 +102,7 @@ describe("OpenWorkflow", () => {
         const handle = await workflow.run(input);
 
         expect(handle.workflowRun.input).toEqual(input);
+
         await handle.cancel();
       });
 
@@ -140,6 +142,7 @@ describe("OpenWorkflow", () => {
         const handle = await workflow.run(input);
 
         expect(handle.workflowRun.input).toEqual(input);
+
         await handle.cancel();
       });
 
@@ -179,6 +182,7 @@ describe("OpenWorkflow", () => {
         const handle = await workflow.run(input);
 
         expect(handle.workflowRun.input).toEqual(input);
+
         await handle.cancel();
       });
 
@@ -209,7 +213,9 @@ describe("OpenWorkflow", () => {
       workerId,
       leaseDurationMs: 1000,
     });
+
     expect(claimed).not.toBeNull();
+
     if (!claimed) throw new Error("workflow run was not claimed");
 
     await backend.completeWorkflowRun({
@@ -220,6 +226,7 @@ describe("OpenWorkflow", () => {
 
     // oxlint-disable-next-line typescript/no-confusing-void-expression
     const result = await handle.result();
+
     expect(result).toEqual({ ok: true });
   });
 
@@ -235,7 +242,9 @@ describe("OpenWorkflow", () => {
       workerId,
       leaseDurationMs: 1000,
     });
+
     expect(claimed).not.toBeNull();
+
     if (!claimed) throw new Error("workflow run was not claimed");
 
     // mark as failed (terminal by default)
@@ -249,6 +258,7 @@ describe("OpenWorkflow", () => {
     const failedRun = await backend.getWorkflowRun({
       workflowRunId: claimed.id,
     });
+
     expect(failedRun?.status).toBe("failed");
     expect(failedRun?.error).toEqual({ message: "boom" });
   });
@@ -326,6 +336,7 @@ describe("OpenWorkflow", () => {
 
     // oxlint-disable-next-line typescript/no-confusing-void-expression
     const result = await handle.result({ timeoutMs: 10 });
+
     expect(result).toEqual({ ok: true });
   });
 
@@ -361,6 +372,7 @@ describe("OpenWorkflow", () => {
     try {
       // oxlint-disable-next-line typescript/no-confusing-void-expression
       const result = await handle.result({ timeoutMs });
+
       expect(result).toEqual({ success: true });
     } finally {
       dateSpy.mockRestore();
@@ -521,11 +533,13 @@ describe("OpenWorkflow", () => {
     const handle = await workflow.run({ value: 1 }, { availableAt: "2s" });
 
     expect(handle.workflowRun.availableAt).not.toBeNull();
+
     if (!handle.workflowRun.availableAt) {
       throw new Error("availableAt should be set");
     }
 
     const delayMs = handle.workflowRun.availableAt.getTime() - start;
+
     expect(delayMs).toBeGreaterThanOrEqual(1900);
     expect(delayMs).toBeLessThanOrEqual(10_000);
   });
@@ -630,6 +644,7 @@ describe("OpenWorkflow", () => {
     }
 
     const second = await workflow.run({ value: 2 }, { idempotencyKey: key });
+
     expect(second.workflowRun.id).not.toBe(first.workflowRun.id);
   });
 
@@ -645,6 +660,7 @@ describe("OpenWorkflow", () => {
     const workflowRun = await backend.getWorkflowRun({
       workflowRunId: handle.workflowRun.id,
     });
+
     expect(workflowRun?.status).toBe("canceled");
     expect(workflowRun?.finishedAt).not.toBeNull();
   });
@@ -661,6 +677,7 @@ describe("OpenWorkflow", () => {
     const workflowRun = await backend.getWorkflowRun({
       workflowRunId: handle.workflowRun.id,
     });
+
     expect(workflowRun?.status).toBe("canceled");
     expect(workflowRun?.finishedAt).not.toBeNull();
   });
@@ -684,6 +701,7 @@ describe("OpenWorkflow", () => {
       const spec = defineWorkflowSpec({ name: "declare-test" });
 
       const handle = await client.runWorkflow(spec, { message: "hello" });
+
       expect(handle.workflowRun.workflowName).toBe("declare-test");
 
       await handle.cancel();
@@ -703,6 +721,7 @@ describe("OpenWorkflow", () => {
       await worker.tick();
 
       const result = await handle.result();
+
       expect(result).toEqual({ received: { data: 42 } });
     });
 
@@ -736,6 +755,7 @@ describe("OpenWorkflow", () => {
 
       const handleV1 = await client.runWorkflow(specV1);
       const handleV2 = await client.runWorkflow(specV2);
+
       expect(handleV1.workflowRun.version).toBe("v1");
       expect(handleV2.workflowRun.version).toBe("v2");
 
@@ -797,6 +817,7 @@ describe("OpenWorkflow", () => {
       });
 
       const handle = await client.runWorkflow(spec);
+
       expect(handle.workflowRun.version).toBe("v1.2.3");
 
       await handle.cancel();
@@ -818,6 +839,7 @@ describe("OpenWorkflow", () => {
       await worker.tick();
 
       const result = await handle.result();
+
       expect(result).toEqual({ doubled: 42 });
     });
   });

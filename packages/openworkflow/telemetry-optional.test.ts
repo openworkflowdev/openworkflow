@@ -27,6 +27,7 @@ describe("optional OpenTelemetry API", () => {
         path.join(directory, "node_modules", "cron-parser"),
         "junction",
       );
+
       await expect(
         execFileAsync(
           process.execPath,

@@ -395,6 +395,7 @@ describe("BackendPostgres step-attempt lease fencing", () => {
           workerId: originalWorkerId,
           leaseDurationMs: 60_000,
         });
+
         expect(claimed?.id).toBe(workflowRun.id);
 
         const stepAttempt = await backend.createStepAttempt({
@@ -437,6 +438,7 @@ describe("BackendPostgres step-attempt lease fencing", () => {
             AND "id" = ${workflowRun.id}
           RETURNING "id"
         `;
+
         expect(transferred).toHaveLength(1);
 
         const mutationPromise = mutate({
@@ -458,6 +460,7 @@ describe("BackendPostgres step-attempt lease fencing", () => {
         const persisted = await backend.getStepAttempt({
           stepAttemptId: stepAttempt.id,
         });
+
         expect(persisted).toMatchObject({
           status: "running",
           output: null,
@@ -781,7 +784,9 @@ describe("BackendPostgres workflow wake-up reconciliation", () => {
         workerId: parentWorkerId,
         leaseDurationMs: 60_000,
       });
+
       expect(claimedParent?.id).toBe(parent.id);
+
       if (!claimedParent) {
         throw new Error("Expected parent workflow run to be claimed");
       }
@@ -821,7 +826,9 @@ describe("BackendPostgres workflow wake-up reconciliation", () => {
         workerId: childWorkerId,
         leaseDurationMs: 60_000,
       });
+
       expect(claimedChild?.id).toBe(child.id);
+
       if (!claimedChild) {
         throw new Error("Expected child workflow run to be claimed");
       }
@@ -841,9 +848,11 @@ describe("BackendPostgres workflow wake-up reconciliation", () => {
 
       expect(parkedParent.status).toBe("running");
       expect(parkedParent.workerId).toBeNull();
+
       if (!parkedParent.availableAt) {
         throw new Error("Expected parked parent availableAt");
       }
+
       expect(parkedParent.availableAt.getTime()).toBeLessThan(
         Date.now() + 1000,
       );
@@ -876,7 +885,9 @@ describe("BackendPostgres workflow wake-up reconciliation", () => {
         workerId: parentWorkerId,
         leaseDurationMs: 60_000,
       });
+
       expect(claimedParent?.id).toBe(parent.id);
+
       if (!claimedParent) {
         throw new Error("Expected parent workflow run to be claimed");
       }
@@ -933,7 +944,9 @@ describe("BackendPostgres workflow wake-up reconciliation", () => {
         workerId: childWorkerId,
         leaseDurationMs: 60_000,
       });
+
       expect(claimedChild?.id).toBe(child.id);
+
       if (!claimedChild) {
         throw new Error("Expected child workflow run to be claimed");
       }
@@ -947,11 +960,14 @@ describe("BackendPostgres workflow wake-up reconciliation", () => {
       const parentAfterChild = await backend.getWorkflowRun({
         workflowRunId: parent.id,
       });
+
       expect(parentAfterChild?.status).toBe("running");
       expect(parentAfterChild?.workerId).toBeNull();
+
       if (!parentAfterChild?.availableAt) {
         throw new Error("Expected parent availableAt after child completion");
       }
+
       expect(parentAfterChild.availableAt.getTime()).toBeGreaterThan(
         Date.now() + 30 * 60 * 1000,
       );
@@ -985,7 +1001,9 @@ describe("BackendPostgres workflow wake-up reconciliation", () => {
         workerId,
         leaseDurationMs: 60_000,
       });
+
       expect(claimed?.id).toBe(run.id);
+
       if (!claimed) {
         throw new Error("Expected workflow run to be claimed");
       }
@@ -1014,9 +1032,11 @@ describe("BackendPostgres workflow wake-up reconciliation", () => {
 
       expect(parked.status).toBe("running");
       expect(parked.workerId).toBeNull();
+
       if (!parked.availableAt) {
         throw new Error("Expected parked workflow availableAt");
       }
+
       expect(parked.availableAt.getTime()).toBeGreaterThan(
         Date.now() + 30 * 60 * 1000,
       );
@@ -1054,6 +1074,7 @@ describe("BackendPostgres online migrations", () => {
         workerId,
         leaseDurationMs: 30_000,
       });
+
       expect(claimed).toMatchObject({ id: run.id, input });
 
       const step = await backend.createStepAttempt({
@@ -1071,6 +1092,7 @@ describe("BackendPostgres online migrations", () => {
         workerId,
         output: input * 2,
       });
+
       expect(completedStep).toMatchObject({ id: step.id, output: input * 2 });
       expect(await backend.getStepAttempt({ stepAttemptId: step.id })).toEqual(
         completedStep,
@@ -1081,6 +1103,7 @@ describe("BackendPostgres online migrations", () => {
         workerId,
         output: input * 2 + 1,
       });
+
       expect(completedRun).toMatchObject({
         id: run.id,
         input,
@@ -1099,6 +1122,7 @@ describe("BackendPostgres online migrations", () => {
         ALTER TABLE "${schema}".step_attempts ADD COLUMN future_column TEXT`);
       // Queue work on the same warmed connection, including reserved transactions.
       await Promise.all([exercise(1), exercise(2)]);
+
       expect(await pg`SELECT pg_backend_pid() AS pid`).toEqual(before);
     } finally {
       await pg.end({ timeout: 0 });

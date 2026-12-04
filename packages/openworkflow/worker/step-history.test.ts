@@ -6,6 +6,7 @@ describe("StepHistory", () => {
   describe("resolveStepName", () => {
     test("returns the base name on first use", () => {
       const history = new StepHistory({ attempts: [] });
+
       expect(history.resolveStepName("step")).toBe("step");
       expect(history.stepIndex("step")).toBe(0);
       expect(() => history.stepIndex("missing")).toThrow(
@@ -15,6 +16,7 @@ describe("StepHistory", () => {
 
     test("appends incrementing suffixes for collisions", () => {
       const history = new StepHistory({ attempts: [] });
+
       expect(history.resolveStepName("step")).toBe("step");
       expect(history.resolveStepName("step")).toBe("step:1");
       expect(history.resolveStepName("step")).toBe("step:2");
@@ -26,6 +28,7 @@ describe("StepHistory", () => {
       const history = new StepHistory({ attempts: [] });
       history.resolveStepName("step");
       history.resolveStepName("step:1"); // user-supplied collision
+
       expect(history.resolveStepName("step")).toBe("step:2");
     });
 
@@ -47,6 +50,7 @@ describe("StepHistory", () => {
       const indices = ["a", "b", "a", "b", "new"].map((name) =>
         history.stepIndex(history.resolveStepName(name)),
       );
+
       expect(indices).toEqual([0, 1, 3, 2, 4]);
     });
 
@@ -149,6 +153,7 @@ describe("StepHistory", () => {
       history.recordNewAttempt(
         createMockStepAttempt({ id: "a", stepName: "a", status: "running" }),
       );
+
       expect(() => {
         history.ensureCanRecordNewAttempt();
       }).toThrow(StepLimitExceededError);
@@ -160,6 +165,7 @@ describe("StepHistory", () => {
         status: "running",
       });
       const history = new StepHistory({ attempts: [running] });
+
       expect(history.findRunning("a")).toBe(running);
       expect(history.findCached("a")).toBeUndefined();
 
@@ -185,6 +191,7 @@ describe("StepHistory", () => {
         stepName: "a",
         status: "failed",
       });
+
       expect(history.recordFailedAttempt(failed)).toBe(1);
       expect(history.recordFailedAttempt(failed)).toBe(2);
       expect(history.failedAttemptCount("a")).toBe(2);
@@ -232,13 +239,16 @@ describe("StepHistory", () => {
           status: "completed",
         }),
       );
+
       expect(history.findCached("step-injected")).toBeUndefined();
       expect(history.findCached("step-init")).toBe(initialAttempt);
 
       // Verify that internal cache map is not exposed on history instance
       expect("cache" in history).toBe(true);
+
       // Even if accessed via property reflection, verify mutations don't leak out to callers
       const cached = history.findCached("step-init");
+
       expect(cached).toBe(initialAttempt);
     });
 
@@ -267,6 +277,7 @@ describe("StepHistory", () => {
       // Verify all 1000 steps are cached and correctly retrievable
       for (let i = 0; i < 1000; i++) {
         const cached = history.findCached(`step-${String(i)}`);
+
         expect(cached?.output).toEqual({ stepIndex: i });
       }
     });
@@ -275,6 +286,7 @@ describe("StepHistory", () => {
   describe("wait-time helpers", () => {
     test("earliestRunningWait returns null with no running waits", () => {
       const history = new StepHistory({ attempts: [] });
+
       expect(history.earliestRunningWait()).toBeNull();
     });
 
@@ -313,6 +325,7 @@ describe("StepHistory", () => {
         attempt,
         resumeAt: new Date("2026-05-01T00:00:00.000Z"),
       };
+
       expect(history.resolveEarliestRunningWait(earlierFallback)).toEqual(
         earlierFallback,
       );
@@ -321,6 +334,7 @@ describe("StepHistory", () => {
         attempt,
         resumeAt: new Date("2026-07-01T00:00:00.000Z"),
       };
+
       expect(history.resolveEarliestRunningWait(laterFallback)).toEqual({
         attempt: sleep,
         resumeAt: new Date("2026-06-01T00:00:00.000Z"),
@@ -333,6 +347,7 @@ describe("StepHistory", () => {
         attempt: createMockStepAttempt(),
         resumeAt: new Date("2026-05-01T00:00:00.000Z"),
       };
+
       expect(history.resolveEarliestRunningWait(fallback)).toEqual(fallback);
     });
   });

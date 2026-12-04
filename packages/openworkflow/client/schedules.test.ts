@@ -11,6 +11,7 @@ describe("schedule client and startup declarations", () => {
     backends.push(backend);
     return { backend, ow: new OpenWorkflow({ backend }) };
   }
+
   afterEach(async () => {
     for (const backend of backends.splice(0)) await backend.stop();
   });
@@ -28,17 +29,21 @@ describe("schedule client and startup declarations", () => {
       { count: "12" },
       { cron: "* * * * *" },
     );
+
     expect(scheduled.input).toEqual({ count: 12 });
     expect(validations).toBe(1);
+
     await backend.enqueueScheduledRuns({
       before: new Date(Date.now() + 86_400_000),
       limit: 100,
     });
     const runPage = await backend.listWorkflowRuns({});
+
     expect(runPage.data[0]?.input).toEqual({
       count: 12,
     });
     expect(validations).toBe(1);
+
     const runnable = ow.defineWorkflow<
       z.output<typeof schema>,
       unknown,
@@ -48,6 +53,7 @@ describe("schedule client and startup declarations", () => {
       { count: "13" },
       { cron: "* * * * *" },
     );
+
     expect(updated.id).toBe(scheduled.id);
     expect(updated.input).toEqual({ count: 13 });
     await expect(
@@ -89,6 +95,7 @@ describe("schedule client and startup declarations", () => {
     const worker = ow.newWorker();
     try {
       await worker.start();
+
       expect(await ow.schedules.get("shared")).toMatchObject({
         workflowName: "last",
         input: { account: "last" },
@@ -96,9 +103,11 @@ describe("schedule client and startup declarations", () => {
       expect(await ow.schedules.get("last")).toMatchObject({
         input: { account: "default-id" },
       });
+
       await ow.schedules.pause("shared");
       await worker.stop();
       await worker.start();
+
       expect(await ow.schedules.get("shared")).toMatchObject({
         nextRunAt: null,
       });
@@ -131,7 +140,9 @@ describe("schedule client and startup declarations", () => {
     await backend.enqueueScheduledRuns({ before: new Date(), limit: 100 });
     const runPage = await backend.listWorkflowRuns({});
     const [run] = runPage.data;
+
     expect(run).toBeDefined();
+
     await ow.schedules.delete("metadata");
     const worker = ow.newWorker();
     await vi.waitFor(async () => {
@@ -139,12 +150,14 @@ describe("schedule client and startup declarations", () => {
       const updatedRun = await backend.getWorkflowRun({
         workflowRunId: run?.id ?? "",
       });
+
       expect(updatedRun).toMatchObject({
         status: "completed",
         workflowScheduleId: "metadata",
         output: "done",
       });
     });
+
     expect(attempts).toBe(2);
   });
 });

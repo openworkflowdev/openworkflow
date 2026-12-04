@@ -141,6 +141,7 @@ describe("BackendSqlite.createWorkflowRun error handling", () => {
     ).rejects.toThrow("busy");
 
     expect(calls).toEqual(["BEGIN IMMEDIATE", "ROLLBACK"]);
+
     await backend.stop();
   });
 });
@@ -172,6 +173,7 @@ describe("BackendSqlite.setStepAttemptChildWorkflowRun error handling", () => {
       if (!claimed) {
         throw new Error("Expected parent workflow run to be claimed");
       }
+
       expect(claimed.id).toBe(parent.id);
 
       const stepAttempt = await backend.createStepAttempt({
@@ -302,7 +304,9 @@ describe("BackendSqlite workflow wake-up reconciliation", () => {
         workerId: parentWorkerId,
         leaseDurationMs: 60_000,
       });
+
       expect(claimedParent?.id).toBe(parent.id);
+
       if (!claimedParent) {
         throw new Error("Expected parent workflow run to be claimed");
       }
@@ -342,7 +346,9 @@ describe("BackendSqlite workflow wake-up reconciliation", () => {
         workerId: childWorkerId,
         leaseDurationMs: 60_000,
       });
+
       expect(claimedChild?.id).toBe(child.id);
+
       if (!claimedChild) {
         throw new Error("Expected child workflow run to be claimed");
       }
@@ -362,9 +368,11 @@ describe("BackendSqlite workflow wake-up reconciliation", () => {
 
       expect(parkedParent.status).toBe("running");
       expect(parkedParent.workerId).toBeNull();
+
       if (!parkedParent.availableAt) {
         throw new Error("Expected parked parent availableAt");
       }
+
       expect(parkedParent.availableAt.getTime()).toBeLessThan(
         Date.now() + 1000,
       );
@@ -397,7 +405,9 @@ describe("BackendSqlite workflow wake-up reconciliation", () => {
         workerId: parentWorkerId,
         leaseDurationMs: 60_000,
       });
+
       expect(claimedParent?.id).toBe(parent.id);
+
       if (!claimedParent) {
         throw new Error("Expected parent workflow run to be claimed");
       }
@@ -454,7 +464,9 @@ describe("BackendSqlite workflow wake-up reconciliation", () => {
         workerId: childWorkerId,
         leaseDurationMs: 60_000,
       });
+
       expect(claimedChild?.id).toBe(child.id);
+
       if (!claimedChild) {
         throw new Error("Expected child workflow run to be claimed");
       }
@@ -468,11 +480,14 @@ describe("BackendSqlite workflow wake-up reconciliation", () => {
       const parentAfterChild = await backend.getWorkflowRun({
         workflowRunId: parent.id,
       });
+
       expect(parentAfterChild?.status).toBe("running");
       expect(parentAfterChild?.workerId).toBeNull();
+
       if (!parentAfterChild?.availableAt) {
         throw new Error("Expected parent availableAt after child completion");
       }
+
       expect(parentAfterChild.availableAt.getTime()).toBeGreaterThan(
         Date.now() + 30 * 60 * 1000,
       );
@@ -506,7 +521,9 @@ describe("BackendSqlite workflow wake-up reconciliation", () => {
         workerId,
         leaseDurationMs: 60_000,
       });
+
       expect(claimed?.id).toBe(run.id);
+
       if (!claimed) {
         throw new Error("Expected workflow run to be claimed");
       }
@@ -534,9 +551,11 @@ describe("BackendSqlite workflow wake-up reconciliation", () => {
 
       expect(parked.status).toBe("running");
       expect(parked.workerId).toBeNull();
+
       if (!parked.availableAt) {
         throw new Error("Expected parked workflow availableAt");
       }
+
       expect(parked.availableAt.getTime()).toBeGreaterThan(
         Date.now() + 30 * 60 * 1000,
       );
