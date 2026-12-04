@@ -24,11 +24,8 @@ export {
   DEFAULT_PAGINATION_PAGE_SIZE,
   decodeListCursor,
 } from "./core/cursor.js";
-export { requireRow, wrapError } from "./core/error.js";
+export { requireRow } from "./core/error.js";
 export { prepareWorkflowRerun } from "./core/rerun.js";
 export { nextScheduleOccurrence } from "./core/schedule.js";
 export { computeFailedWorkflowRunUpdate } from "./core/workflow-definition.js";
-export {
-  isTerminalStatus,
-  resolveCancelWorkflowRunConflict,
-} from "./core/workflow-run.js";
+export { resolveCancelWorkflowRunConflict } from "./core/workflow-run.js";
