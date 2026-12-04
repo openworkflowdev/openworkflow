@@ -19,7 +19,7 @@ const ow = new OpenWorkflow({ backend });
 <Warning>
   The backend API is experimental. It can change in a minor release before 1.0
   (for example, when a feature adds new backend methods), so pin the
-  `openworkflow` versions your backend supports, such as `>=0.11.0 <0.12.0`.
+  `openworkflow` versions your backend supports.
 </Warning>
 
 ## The Backend Interface
@@ -45,8 +45,8 @@ export class MyBackend implements Backend {
 }
 ```
 
-A backend owns its connections and its schema. `stop()` is called when the
-client or worker shuts down.
+After stopping any workers that use the backend, call `await backend.stop()`
+to release the connections it owns.
 
 ## Shared Helpers
 
