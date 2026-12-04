@@ -1,11 +1,10 @@
 import type { JsonValue } from "./json.js";
 
-export interface SerializedError {
+export type SerializedError = Record<string, JsonValue> & {
   name?: string;
   message: string;
   stack?: string;
-  [key: string]: JsonValue;
-}
+};
 
 /**
  * Serialize an error to a JSON-compatible format.
