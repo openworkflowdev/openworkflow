@@ -28,4 +28,7 @@ export { requireRow } from "./core/error.js";
 export { prepareWorkflowRerun } from "./core/rerun.js";
 export { nextScheduleOccurrence } from "./core/schedule.js";
 export { computeFailedWorkflowRunUpdate } from "./core/workflow-definition.js";
-export { resolveCancelWorkflowRunConflict } from "./core/workflow-run.js";
+export {
+  isTerminalStatus,
+  resolveCancelWorkflowRunConflict,
+} from "./core/workflow-run.js";

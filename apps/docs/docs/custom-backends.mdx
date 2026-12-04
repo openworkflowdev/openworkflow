@@ -60,6 +60,7 @@ way:
 | `prepareWorkflowRerun`             | Validate a rerun and build the new run's parameters from the source run     |
 | `resolveCancelWorkflowRunConflict` | Choose the result when a cancel matched no row (already canceled, or final) |
 | `nextScheduleOccurrence`           | Compute a schedule's next run time from its cron and timezone               |
+| `isTerminalStatus`                 | Check whether a run status is final                                         |
 | `decodeListCursor`                 | Decode the `after` / `before` cursor of a list call                         |
 | `buildPaginatedResponse`           | Build a list response, with cursors, from `limit + 1` fetched rows          |
 | `toWorkflowRunCounts`              | Turn `GROUP BY "status"` rows into counts for every status                  |
