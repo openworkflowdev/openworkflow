@@ -1,6 +1,7 @@
 import { getBackend } from "./backend";
 import { parseWorkflowInput } from "./input";
 import { saveWorkflowSchedule, scheduleInputSchema } from "./schedules.server";
+import { isRunStatus } from "./status";
 import { createServerFn } from "@tanstack/react-start";
 import { rerunWorkflowRun } from "openworkflow/internal";
 import type {
@@ -49,15 +50,23 @@ function parseOptionalDate(
   return parsedDate;
 }
 
+export const runFilters = z.object({
+  status: z.string().refine(isRunStatus).optional(),
+  workflowName: z.string().optional(),
+});
+
 /**
  * List workflow runs from the backend with optional pagination.
  */
 export const listWorkflowRunsServerFn = createServerFn({ method: "GET" })
-  .validator(z.object(paginationInputFields))
+  .validator(runFilters.extend(paginationInputFields))
   .handler(async ({ data }): Promise<PaginatedResponse<WorkflowRun>> => {
     const backend = await getBackend();
-    const result = await backend.listWorkflowRuns(getPaginationOptions(data));
-    return result;
+    return backend.listWorkflowRuns({
+      ...getPaginationOptions(data),
+      ...(data.status && { status: data.status }),
+      ...(data.workflowName && { workflowName: data.workflowName }),
+    });
   });
 
 /**
