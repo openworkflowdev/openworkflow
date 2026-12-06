@@ -1,7 +1,6 @@
 import { AppLayout } from "@/components/app-layout";
 import { CreateRunForm } from "@/components/create-run-form";
 import { ListPagination } from "@/components/list-pagination";
-import { RunFiltersForm } from "@/components/run-filters-form";
 import { RunList, type ChildRunRelation } from "@/components/run-list";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,15 +10,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { WorkflowStats } from "@/components/workflow-stats";
 import {
   getStepAttemptServerFn,
   getWorkflowRunCountsServerFn,
   getWorkflowRunServerFn,
   listWorkflowRunsServerFn,
+  runFilters,
 } from "@/lib/api";
-import { validateRunsSearch, type RunFilters } from "@/lib/run-filters";
-import { resolveRunsPageSize } from "@/lib/runs-page-pagination";
+import {
+  resolveRunsPageSize,
+  validateRunsPaginationSearch,
+} from "@/lib/runs-page-pagination";
 import { usePolling } from "@/lib/use-polling";
 import { PlusIcon } from "@phosphor-icons/react";
 import { createFileRoute } from "@tanstack/react-router";
@@ -27,22 +30,17 @@ import type { StepAttempt, WorkflowRun } from "openworkflow/internal";
 import { useState } from "react";
 
 export const Route = createFileRoute("/")({
-  validateSearch: validateRunsSearch,
+  validateSearch: (search) => ({
+    ...validateRunsPaginationSearch(search),
+    ...runFilters.safeParse(search).data,
+  }),
   loaderDeps: ({ search }) => search,
   component: HomePage,
   loader: async ({ deps }) => {
     const limit = resolveRunsPageSize(deps.limit);
 
     const [runsResponse, workflowRunCounts] = await Promise.all([
-      listWorkflowRunsServerFn({
-        data: {
-          limit,
-          after: deps.after,
-          before: deps.before,
-          status: deps.status,
-          workflowName: deps.workflowName,
-        },
-      }),
+      listWorkflowRunsServerFn({ data: { ...deps, limit } }),
       getWorkflowRunCountsServerFn(),
     ]);
     const runs = runsResponse.data;
@@ -105,22 +103,15 @@ function HomePage() {
     Route.useLoaderData();
   const { data, pagination } = runsResponse;
   const search = Route.useSearch();
+  const { limit, status, workflowName } = search;
   const navigate = Route.useNavigate();
+
+  function applyName(form: FormData) {
+    return navigate({ search: { limit, status, ...Object.fromEntries(form) } });
+  }
 
   const [isCreateRunOpen, setIsCreateRunOpen] = useState(false);
   const runs = data;
-  let emptyMessage = "No workflow runs have been created yet.";
-  if (search.after ?? search.before) {
-    emptyMessage =
-      "No runs on this page. Return to the first page to view runs.";
-  } else if (search.status || search.workflowName) {
-    emptyMessage =
-      "No runs match these filters. Try changing or clearing them.";
-  }
-
-  function updateFilters(filters: RunFilters) {
-    void navigate({ search: { limit: search.limit, ...filters } });
-  }
 
   usePolling();
 
@@ -146,29 +137,22 @@ function HomePage() {
             </Button>
           </div>
 
-          <div className="space-y-3">
-            <p className="text-muted-foreground text-xs">
-              All runs in this namespace
-            </p>
-            <WorkflowStats
-              workflowRunCounts={workflowRunCounts}
-              selectedStatus={search.status}
-              onStatusChange={(status) => {
-                updateFilters({ status, workflowName: search.workflowName });
-              }}
-            />
-          </div>
+          <WorkflowStats workflowRunCounts={workflowRunCounts} />
           <div className="space-y-4">
-            <RunFiltersForm
-              key={`${search.status ?? "all"}:${search.workflowName ?? ""}`}
-              filters={search}
-              onChange={updateFilters}
-            />
+            <form className="flex max-w-md gap-2" action={applyName}>
+              <Input
+                key={workflowName}
+                name="workflowName"
+                aria-label="Exact workflow name"
+                placeholder="Exact workflow name"
+                defaultValue={workflowName}
+              />
+              <Button type="submit">Apply</Button>
+            </form>
             <RunList
               runs={runs}
               childRunRelationsByRunId={childRunRelationsByRunId}
               showHeader={false}
-              emptyMessage={emptyMessage}
             />
 
             <ListPagination
@@ -177,13 +161,7 @@ function HomePage() {
               itemCount={runs.length}
               itemName="run"
               onChange={(next) => {
-                void navigate({
-                  search: {
-                    ...next,
-                    status: search.status,
-                    workflowName: search.workflowName,
-                  },
-                });
+                void navigate({ search: { status, workflowName, ...next } });
               }}
             />
           </div>
