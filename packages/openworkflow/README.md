@@ -74,6 +74,7 @@ npx --yes @openworkflow/cli init --backend postgres --yes
 - [Advanced Patterns](https://openworkflow.dev/docs/advanced-patterns)
 - [Production Checklist](https://openworkflow.dev/docs/production)
 - [OpenTelemetry](https://openworkflow.dev/docs/opentelemetry)
+- [Custom Backends](https://openworkflow.dev/docs/custom-backends)
 
 ## Architecture
 

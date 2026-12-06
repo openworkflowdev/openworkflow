@@ -1,5 +1,17 @@
 # openworkflow
 
+## 0.12.0
+
+- Support `postgres` v4 and lower the minimum version to v3.4.7
+- Add an experimental API for
+  [custom backends](https://openworkflow.dev/docs/custom-backends) in
+  `openworkflow/backend`, including the `Backend` interface and shared helpers
+  (#893) (thanks @cliftonc!)
+- Export `testBackend()` from `openworkflow/testing` to run the same tests as
+  the PostgreSQL and SQLite backends with Vitest 4 or 5 (#893)
+  (thanks @cliftonc!)
+- Fix `SerializedError` type errors in strict TypeScript projects
+
 ## 0.11.0
 
 - Add recurring [cron schedules](https://openworkflow.dev/docs/schedules) (#892)
