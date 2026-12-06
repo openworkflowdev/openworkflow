@@ -10,12 +10,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { WorkflowStats } from "@/components/workflow-stats";
 import {
   getStepAttemptServerFn,
   getWorkflowRunCountsServerFn,
   getWorkflowRunServerFn,
   listWorkflowRunsServerFn,
+  runFilters,
 } from "@/lib/api";
 import {
   resolveRunsPageSize,
@@ -28,20 +30,17 @@ import type { StepAttempt, WorkflowRun } from "openworkflow/internal";
 import { useState } from "react";
 
 export const Route = createFileRoute("/")({
-  validateSearch: validateRunsPaginationSearch,
+  validateSearch: (search) => ({
+    ...validateRunsPaginationSearch(search),
+    ...runFilters.safeParse(search).data,
+  }),
   loaderDeps: ({ search }) => search,
   component: HomePage,
   loader: async ({ deps }) => {
     const limit = resolveRunsPageSize(deps.limit);
 
     const [runsResponse, workflowRunCounts] = await Promise.all([
-      listWorkflowRunsServerFn({
-        data: {
-          limit,
-          after: deps.after,
-          before: deps.before,
-        },
-      }),
+      listWorkflowRunsServerFn({ data: { ...deps, limit } }),
       getWorkflowRunCountsServerFn(),
     ]);
     const runs = runsResponse.data;
@@ -104,7 +103,12 @@ function HomePage() {
     Route.useLoaderData();
   const { data, pagination } = runsResponse;
   const search = Route.useSearch();
+  const { limit, status, workflowName } = search;
   const navigate = Route.useNavigate();
+
+  function applyName(form: FormData) {
+    return navigate({ search: { limit, status, ...Object.fromEntries(form) } });
+  }
 
   const [isCreateRunOpen, setIsCreateRunOpen] = useState(false);
   const runs = data;
@@ -135,6 +139,16 @@ function HomePage() {
 
           <WorkflowStats workflowRunCounts={workflowRunCounts} />
           <div className="space-y-4">
+            <form className="flex max-w-md gap-2" action={applyName}>
+              <Input
+                key={workflowName}
+                name="workflowName"
+                aria-label="Exact workflow name"
+                placeholder="Exact workflow name"
+                defaultValue={workflowName}
+              />
+              <Button type="submit">Apply</Button>
+            </form>
             <RunList
               runs={runs}
               childRunRelationsByRunId={childRunRelationsByRunId}
@@ -147,7 +161,7 @@ function HomePage() {
               itemCount={runs.length}
               itemName="run"
               onChange={(next) => {
-                void navigate({ search: next });
+                void navigate({ search: { status, workflowName, ...next } });
               }}
             />
           </div>

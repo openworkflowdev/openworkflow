@@ -39,9 +39,7 @@ export function RunList({
           </div>
         )}
         <Card className="bg-card border-border p-8 text-center">
-          <p className="text-muted-foreground">
-            No workflow runs have been created yet.
-          </p>
+          <p className="text-muted-foreground">No workflow runs found.</p>
         </Card>
       </div>
     );

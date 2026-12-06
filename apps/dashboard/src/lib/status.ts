@@ -173,13 +173,12 @@ const CANCELABLE_RUN_STATUSES: ReadonlySet<string> = new Set<WorkflowRunStatus>(
 
 const fallbackStatusConfig = STATUS_CONFIG.pending;
 
-export function getRunStatusConfig(status: string): StatusConfig {
-  if (!Object.hasOwn(STATUS_CONFIG, status)) {
-    return fallbackStatusConfig;
-  }
+export function isRunStatus(status: string): status is WorkflowRunStatus {
+  return Object.hasOwn(STATUS_CONFIG, status);
+}
 
-  // safety: the membership check above confirms a configured workflow status.
-  return STATUS_CONFIG[status as WorkflowRunStatus];
+export function getRunStatusConfig(status: string): StatusConfig {
+  return isRunStatus(status) ? STATUS_CONFIG[status] : fallbackStatusConfig;
 }
 
 export function getStatusColor(status: string): string {

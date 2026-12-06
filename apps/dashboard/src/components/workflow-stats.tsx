@@ -1,10 +1,10 @@
-import { Card } from "@/components/ui/card";
 import {
   getRunStatusConfig,
   getStatusStatCardClass,
   getStatusStatIconClass,
 } from "@/lib/status";
 import { cn } from "@/lib/utils";
+import { Link, useSearch } from "@tanstack/react-router";
 import type { WorkflowRunCounts } from "openworkflow/internal";
 
 export interface WorkflowStatsProps {
@@ -20,6 +20,7 @@ const STATS_STATUS_ORDER = [
 ] as const satisfies readonly (keyof WorkflowRunCounts)[];
 
 export function WorkflowStats({ workflowRunCounts }: WorkflowStatsProps) {
+  const { limit, workflowName, status: active } = useSearch({ from: "/" });
   const stats = STATS_STATUS_ORDER.map((status) => {
     const config = getRunStatusConfig(status);
 
@@ -37,11 +38,14 @@ export function WorkflowStats({ workflowRunCounts }: WorkflowStatsProps) {
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-4 xl:grid-cols-5">
       {stats.map((stat) => {
         const Icon = stat.icon;
+        const status = active === stat.status ? undefined : stat.status;
         return (
-          <Card
+          <Link
             key={stat.label}
+            to="/"
+            search={{ limit, workflowName, status }}
             className={cn(
-              "bg-card p-3 transition-colors sm:p-5",
+              "p-3 text-xs ring-1 transition-colors data-[status=active]:ring-2 sm:p-5",
               stat.cardClass,
             )}
           >
@@ -56,7 +60,7 @@ export function WorkflowStats({ workflowRunCounts }: WorkflowStatsProps) {
               </div>
               <Icon className={cn("size-4 sm:size-5", stat.iconClass)} />
             </div>
-          </Card>
+          </Link>
         );
       })}
     </div>
