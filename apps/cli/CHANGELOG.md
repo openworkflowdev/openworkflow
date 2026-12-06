@@ -1,5 +1,9 @@
 # @openworkflow/cli
 
+## 0.6.1
+
+- Add support for `openworkflow` v0.12.0
+
 ## 0.6.0
 
 - Add `worker.leaseDurationMs` to configure workflow run leases with
