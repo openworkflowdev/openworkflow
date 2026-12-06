@@ -1,5 +1,11 @@
 # @openworkflow/dashboard
 
+## 0.1.13
+
+- Filter runs by status and exact workflow name (#900)
+- Add an optional idempotency key when creating a run and show it in the run
+  details (#901)
+
 ## 0.1.12
 
 - Add schedule creation, editing, pausing, resuming, and deletion, with schedule
