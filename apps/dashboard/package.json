@@ -53,7 +53,7 @@
     "@tsconfig/vite-react": "^8.1.2",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "shadcn": "^4.23.1",
     "vite": "^8.4.0",
     "web-vitals": "^6.2.3"
