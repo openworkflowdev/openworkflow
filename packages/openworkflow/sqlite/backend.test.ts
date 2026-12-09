@@ -109,7 +109,6 @@ describe("BackendSqlite.createWorkflowRun error handling", () => {
       exec(sql: string) {
         calls.push(sql);
         if (sql === "BEGIN IMMEDIATE") {
-          // oxlint-disable-next-line typescript/only-throw-error
           throw "busy";
         }
         if (sql === "ROLLBACK") throw new Error("cannot rollback");

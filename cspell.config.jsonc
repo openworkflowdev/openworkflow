@@ -22,13 +22,14 @@
     "bunx",
     "inngest",
     "Mintlify",
+    "nkzw",
     "nypm",
     "openworkflow",
     "oxlint",
     "pghero",
     "posthog",
     "trivago",
-    "tsgolint",
+    "tsrs",
 
     // SQL
     "hashtextextended",

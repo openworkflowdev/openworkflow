@@ -3739,7 +3739,6 @@ describe("executeWorkflow", () => {
         { name: "non-error-workflow" },
         async ({ step }) => {
           await step.run({ name: "throw-object" }, () => {
-            // oxlint-disable-next-line typescript/only-throw-error
             throw { custom: "error", code: 500 };
           });
           return "nope";

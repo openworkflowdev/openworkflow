@@ -28,8 +28,8 @@ updates:
           - "@opentelemetry/*"
       oxlint:
         patterns:
+          - "@cloudflare/oxlint-config"
           - "oxlint"
-          - "oxlint-tsgolint"
       react:
         patterns:
           - "@types/react"
