@@ -226,7 +226,6 @@ function resolveWaitTimeoutAt(
     return timeout;
   }
 
-  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- numeric timeouts are milliseconds, strings are duration expressions
   if (typeof timeout === "number") {
     if (!Number.isFinite(timeout) || timeout < 0) {
       throw new Error("Timeout must be a non-negative number");
