@@ -43,7 +43,7 @@
     "@commitlint/config-conventional": "^21.0.2",
     "@commitlint/config-workspace-scopes": "^21.3.0",
     "@openworkflow/cli": "^0.6.1",
-    "@trivago/prettier-plugin-sort-imports": "^6.0.3",
+    "@trivago/prettier-plugin-sort-imports": "^6.1.0",
     "@tsconfig/node22": "^22",
     "@tsconfig/strictest": "^2.0.9",
     "@types/node": "^26.6.11",
