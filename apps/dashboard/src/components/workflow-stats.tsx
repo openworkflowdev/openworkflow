@@ -17,7 +17,7 @@ const STATS_STATUS_ORDER = [
   "completed",
   "failed",
   "canceled",
-] as const satisfies readonly (keyof WorkflowRunCounts)[];
+] as const satisfies ReadonlyArray<keyof WorkflowRunCounts>;
 
 export function WorkflowStats({ workflowRunCounts }: WorkflowStatsProps) {
   const { limit, workflowName, status: active } = useSearch({ from: "/" });

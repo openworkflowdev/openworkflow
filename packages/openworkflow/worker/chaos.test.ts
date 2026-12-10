@@ -22,7 +22,7 @@ describe("chaos test", () => {
       const workflow = client.defineWorkflow(
         { name: "chaos-workflow" },
         async ({ step }) => {
-          const results: number[] = [];
+          const results: Array<number> = [];
           for (let i = 0; i < TOTAL_STEPS; i++) {
             const stepName = `step-${i.toString()}`;
             const result = await step.run({ name: stepName }, async () => {
@@ -73,7 +73,7 @@ describe("chaos test", () => {
 
 async function runChaosTest(params: {
   client: OpenWorkflow;
-  workers: Worker[];
+  workers: Array<Worker>;
   durationMs: number;
   intervalMs: number;
   shouldStop: () => boolean;

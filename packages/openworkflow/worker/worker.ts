@@ -40,7 +40,7 @@ const MISSING_DEFINITION_RETRY_POLICY: RetryPolicy = {
  */
 export interface WorkerOptions {
   backend: Backend;
-  workflows: Workflow<unknown, unknown, unknown>[];
+  workflows: Array<Workflow<unknown, unknown, unknown>>;
   concurrency?: number | undefined;
   /**
    * How long a claimed workflow run stays leased to this worker without a
@@ -63,7 +63,7 @@ export interface WorkerOptions {
  */
 export class Worker {
   private readonly backend: Backend;
-  private readonly workerIds: string[];
+  private readonly workerIds: Array<string>;
   private readonly leaseDurationMs: number;
   private readonly logger: Logger;
   private readonly registry = new WorkflowRegistry();

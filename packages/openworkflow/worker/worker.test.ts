@@ -248,7 +248,7 @@ describe("Worker", () => {
     const backend = await createTestBackend();
     const client = new OpenWorkflow({ backend });
 
-    const executionOrder: string[] = [];
+    const executionOrder: Array<string> = [];
     const workflow = client.defineWorkflow(
       { name: "sync-steps" },
       async ({ step }) => {
@@ -2516,7 +2516,7 @@ async function waitForStepAttempt(
 
 async function waitForCompletedWorkflowRunCount(
   backend: Backend,
-  workflowRunIds: readonly string[],
+  workflowRunIds: ReadonlyArray<string>,
   expectedCompleted: number,
 ): Promise<void> {
   await waitFor(

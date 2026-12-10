@@ -41,6 +41,7 @@ import {
 } from "../telemetry.js";
 import { Worker, type WorkerOptions } from "../worker/worker.js";
 import { rerunWorkflowRun } from "./rerun.js";
+import { isDate } from "node:util/types";
 
 const DEFAULT_RESULT_POLL_INTERVAL_MS = 1000; // 1s
 const DEFAULT_RESULT_TIMEOUT_MS = 5 * 60 * 1000; // 5m
@@ -424,7 +425,7 @@ function resolveAvailableAt(
   availableAt: Date | DurationString | undefined,
 ): Date | null {
   if (!availableAt) return null;
-  if (availableAt instanceof Date) return availableAt;
+  if (isDate(availableAt)) return availableAt;
 
   const result = calculateDateFromDuration(availableAt);
   if (!result.ok) {

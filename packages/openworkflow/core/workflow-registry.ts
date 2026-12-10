@@ -44,7 +44,7 @@ export class WorkflowRegistry {
    * Get all registered workflows.
    * @returns Array of all registered workflows
    */
-  getAll(): Workflow<unknown, unknown, unknown>[] {
+  getAll(): Array<Workflow<unknown, unknown, unknown>> {
     return [...this.workflows.values()];
   }
 }

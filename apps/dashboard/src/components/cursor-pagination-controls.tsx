@@ -18,7 +18,7 @@ export interface CursorPaginationControlsProps {
   onPageSizeChange: (pageSize: number) => void;
   onPreviousPage: () => void;
   pageSize: number;
-  pageSizeOptions: readonly number[];
+  pageSizeOptions: ReadonlyArray<number>;
 }
 
 export function CursorPaginationControls({

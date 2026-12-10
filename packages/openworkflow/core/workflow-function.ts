@@ -68,7 +68,7 @@ export interface StepApi {
       signal: string;
       data?: JsonValue;
     }>,
-  ) => Promise<{ workflowRunIds: string[] }>;
+  ) => Promise<{ workflowRunIds: Array<string> }>;
   waitForSignal: <Output>(
     options: Readonly<{
       name?: string;

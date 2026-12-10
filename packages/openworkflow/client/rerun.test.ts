@@ -195,7 +195,7 @@ describe.each(["sqlite", "postgres"])("reruns (%s)", (database) => {
     // Earlier writes, tied timestamps, and replacement UUIDs cannot change the prefix.
     const early = new Date("2026-01-01T00:00:00Z");
     const late = new Date("2026-01-02T00:00:00Z");
-    if (backend instanceof BackendSqlite) {
+    if ("db" in backend) {
       backend["db"]
         .prepare(
           'UPDATE "step_attempts" SET "created_at" = ? WHERE "workflow_run_id" = ?',
@@ -357,7 +357,7 @@ describe.each(["sqlite", "postgres"])("reruns (%s)", (database) => {
       backend.getSignalDelivery({ stepAttemptId: savedWait.id }),
     ).resolves.toBeUndefined();
 
-    if (backend instanceof BackendSqlite) {
+    if ("db" in backend) {
       backend["db"]
         .prepare('DELETE FROM "workflow_signals" WHERE "workflow_run_id" = ?')
         .run(original.workflowRun.id);
@@ -395,7 +395,7 @@ describe.each(["sqlite", "postgres"])("reruns (%s)", (database) => {
     await finish(original.workflowRun.id);
     const before = await backend.listWorkflowRuns({});
     let restore: () => void;
-    if (backend instanceof BackendSqlite) {
+    if ("db" in backend) {
       const sqlite = backend;
       const insert = sqlite["insertWorkflowRun"];
       sqlite["insertWorkflowRun"] = (params) => {
@@ -585,7 +585,7 @@ describe.each(["sqlite", "postgres"])("reruns (%s)", (database) => {
 
       expect(source.status).toBe("completed");
 
-      if (backend instanceof BackendSqlite) {
+      if ("db" in backend) {
         backend["db"]
           .prepare(
             'UPDATE "step_attempts" SET "step_index" = NULL WHERE "workflow_run_id" = ? AND "step_name" = ?',

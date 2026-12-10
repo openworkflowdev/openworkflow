@@ -1054,7 +1054,7 @@ type DebugValue =
   | number
   | boolean
   | null
-  | DebugValue[]
+  | Array<DebugValue>
   | { [key: string]: DebugValue | undefined };
 
 function normalizeDebugValue(value: unknown): DebugValue {

@@ -40,7 +40,6 @@ export default defineConfig({
     "vitest",
   ],
   rules: {
-    "@nkzw/no-instanceof": "allow",
     "eslint/max-lines": "allow",
     "eslint/max-lines-per-function": ["error", 80],
     "eslint/max-statements": ["error", 35],
@@ -118,7 +117,6 @@ export default defineConfig({
     "react/only-export-components": "allow",
     "react/react-in-jsx-scope": "allow",
     "react/todo": "allow",
-    "typescript/array-type": "allow",
     "typescript/consistent-type-imports": "allow",
     "typescript/consistent-return": "allow",
     "typescript/explicit-function-return-type": "allow",

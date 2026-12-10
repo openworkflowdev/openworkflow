@@ -231,7 +231,7 @@ export interface SendSignalParams {
 }
 
 export interface SendSignalResult {
-  workflowRunIds: string[];
+  workflowRunIds: Array<string>;
 }
 
 export interface GetSignalDeliveryParams {
@@ -245,7 +245,7 @@ export interface PaginationOptions {
 }
 
 export interface PaginatedResponse<T> {
-  data: T[];
+  data: Array<T>;
   pagination: {
     next: string | null;
     prev: string | null;
@@ -264,7 +264,7 @@ export type WorkflowRunCounts = Omit<
  * @returns Workflow run counts keyed by status
  */
 export function toWorkflowRunCounts(
-  rows: readonly { status: string; count: number | string }[],
+  rows: ReadonlyArray<{ status: string; count: number | string }>,
 ): WorkflowRunCounts {
   const counts: WorkflowRunCounts = {
     pending: 0,

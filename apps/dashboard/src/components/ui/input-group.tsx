@@ -42,6 +42,10 @@ const inputGroupAddonVariants = cva(
   },
 );
 
+function isElement(target: EventTarget): target is Element {
+  return "nodeType" in target && target.nodeType === Node.ELEMENT_NODE;
+}
+
 function InputGroupAddon({
   className,
   align = "inline-start",
@@ -54,7 +58,7 @@ function InputGroupAddon({
       data-align={align}
       className={cn(inputGroupAddonVariants({ align }), className)}
       onClick={(e) => {
-        if (e.target instanceof Element && e.target.closest("button")) {
+        if (isElement(e.target) && e.target.closest("button")) {
           return;
         }
         e.currentTarget.parentElement?.querySelector("input")?.focus();

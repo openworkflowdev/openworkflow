@@ -4,10 +4,10 @@
  * is a valid logger, and structured loggers can be adapted with a thin wrapper.
  */
 export interface Logger {
-  debug(message: string, ...args: unknown[]): void;
-  info(message: string, ...args: unknown[]): void;
-  warn(message: string, ...args: unknown[]): void;
-  error(message: string, ...args: unknown[]): void;
+  debug(message: string, ...args: Array<unknown>): void;
+  info(message: string, ...args: Array<unknown>): void;
+  warn(message: string, ...args: Array<unknown>): void;
+  error(message: string, ...args: Array<unknown>): void;
 }
 
 /**

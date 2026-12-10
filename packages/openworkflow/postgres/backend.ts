@@ -244,7 +244,7 @@ export class BackendPostgres implements Backend {
   ): Promise<WorkflowSchedule> {
     const pg = this.pg;
     const now = new Date();
-    const [row] = await pg<WorkflowSchedule[]>`
+    const [row] = await pg<Array<WorkflowSchedule>>`
       INSERT INTO ${pg(this.schema)}."workflow_schedules" AS s
         (namespace_id,id,workflow_name,input,cron,timezone,next_run_at,created_at,updated_at)
       VALUES (${this.namespaceId},${params.id},${params.workflowName},${pg.json(params.input)},
@@ -265,7 +265,7 @@ export class BackendPostgres implements Backend {
     params: WorkflowScheduleIdParams,
   ): Promise<WorkflowSchedule | null> {
     const pg = this.pg;
-    const [row] = await pg<WorkflowSchedule[]>`
+    const [row] = await pg<Array<WorkflowSchedule>>`
       SELECT * FROM ${pg(this.schema)}."workflow_schedules"
       WHERE namespace_id=${this.namespaceId} AND id=${params.workflowScheduleId}`;
     return row ?? null;
@@ -281,7 +281,7 @@ export class BackendPostgres implements Backend {
       ? pg`AND (created_at,id) ${params.before ? pg`<` : pg`>`} (${cursor.createdAt},${cursor.id})`
       : pg``;
     const order = params.before ? pg`DESC` : pg`ASC`;
-    const rows = await pg<WorkflowSchedule[]>`
+    const rows = await pg<Array<WorkflowSchedule>>`
       SELECT * FROM ${pg(this.schema)}."workflow_schedules"
       WHERE namespace_id=${this.namespaceId} ${where}
       ORDER BY created_at ${order},id ${order} LIMIT ${limit + 1}`;
@@ -292,14 +292,14 @@ export class BackendPostgres implements Backend {
     params: WorkflowScheduleIdParams & { paused: boolean },
   ): Promise<WorkflowSchedule> {
     return await this.withTransaction(async (tx) => {
-      const [schedule] = await tx<WorkflowSchedule[]>`
+      const [schedule] = await tx<Array<WorkflowSchedule>>`
         SELECT * FROM ${tx(this.schema)}."workflow_schedules"
         WHERE namespace_id=${this.namespaceId} AND id=${params.workflowScheduleId} FOR UPDATE`;
       requireRow(schedule, "change schedule pause state");
       if ((schedule.nextRunAt === null) === params.paused) return schedule;
       const now = new Date();
       const next = params.paused ? null : nextScheduleOccurrence(schedule, now);
-      const [updated] = await tx<WorkflowSchedule[]>`
+      const [updated] = await tx<Array<WorkflowSchedule>>`
         UPDATE ${tx(this.schema)}."workflow_schedules"
         SET next_run_at=${next},updated_at=${now}
         WHERE namespace_id=${this.namespaceId} AND id=${params.workflowScheduleId} RETURNING *`;
@@ -321,7 +321,7 @@ export class BackendPostgres implements Backend {
   ): Promise<number> {
     return await this.withTransaction(async (tx) => {
       const schedules = await tx<
-        Pick<WorkflowSchedule, "id" | "cron" | "timezone">[]
+        Array<Pick<WorkflowSchedule, "id" | "cron" | "timezone">>
       >`
         SELECT id,cron,timezone FROM ${tx(this.schema)}."workflow_schedules"
         WHERE namespace_id=${this.namespaceId} AND next_run_at<=${params.before}
@@ -393,7 +393,7 @@ export class BackendPostgres implements Backend {
     request: RerunWorkflowRunParams,
   ): Promise<WorkflowRun> {
     return await this.withTransaction(async (tx) => {
-      const [source] = await tx<WorkflowRun[]>`
+      const [source] = await tx<Array<WorkflowRun>>`
         SELECT ${tx(workflowRunColumns)} FROM ${this.workflowRunsTable(tx)}
         WHERE "namespace_id" = ${this.namespaceId} AND "id" = ${request.workflowRunId}
         FOR UPDATE
@@ -402,7 +402,9 @@ export class BackendPostgres implements Backend {
       const steps =
         request.fromStep === null
           ? []
-          : await tx<Pick<StepAttempt, "stepName" | "stepIndex" | "status">[]>`
+          : await tx<
+              Array<Pick<StepAttempt, "stepName" | "stepIndex" | "status">>
+            >`
         SELECT "step_name", "step_index", "status" FROM ${stepAttemptsTable}
         WHERE "namespace_id" = ${this.namespaceId} AND "workflow_run_id" = ${request.workflowRunId}
       `;
@@ -441,7 +443,7 @@ export class BackendPostgres implements Backend {
       params.parentStepAttemptNamespaceId ?? null;
     const parentStepAttemptId = params.parentStepAttemptId ?? null;
 
-    const [workflowRun] = await pg<WorkflowRun[]>`
+    const [workflowRun] = await pg<Array<WorkflowRun>>`
       INSERT INTO ${workflowRunsTable} (
         "namespace_id",
         "id",
@@ -494,7 +496,7 @@ export class BackendPostgres implements Backend {
   ): Promise<WorkflowRun | null> {
     const workflowRunsTable = this.workflowRunsTable(pg);
 
-    const [workflowRun] = await pg<WorkflowRun[]>`
+    const [workflowRun] = await pg<Array<WorkflowRun>>`
       SELECT ${pg(workflowRunColumns)}
       FROM ${workflowRunsTable}
       WHERE "namespace_id" = ${this.namespaceId}
@@ -513,7 +515,7 @@ export class BackendPostgres implements Backend {
   ): Promise<WorkflowRun | null> {
     const workflowRunsTable = this.workflowRunsTable();
 
-    const [workflowRun] = await this.pg<WorkflowRun[]>`
+    const [workflowRun] = await this.pg<Array<WorkflowRun>>`
       SELECT ${this.pg(workflowRunColumns)}
       FROM ${workflowRunsTable}
       WHERE "namespace_id" = ${this.namespaceId}
@@ -530,7 +532,7 @@ export class BackendPostgres implements Backend {
       const workflowSignalsTable = this.workflowSignalsTable(tx);
 
       if (params.idempotencyKey !== null) {
-        const existing = await tx<{ workflowRunId: string }[]>`
+        const existing = await tx<Array<{ workflowRunId: string }>>`
             SELECT DISTINCT "workflow_run_id" AS "workflowRunId"
             FROM ${workflowSignalsTable}
             WHERE "namespace_id" = ${this.namespaceId}
@@ -543,7 +545,7 @@ export class BackendPostgres implements Backend {
       }
       const workflowRunsTable = this.workflowRunsTable(tx);
 
-      const waiters = await tx<{ id: string; workflowRunId: string }[]>`
+      const waiters = await tx<Array<{ id: string; workflowRunId: string }>>`
           SELECT sa."id", sa."workflow_run_id" AS "workflowRunId"
           FROM ${workflowRunsTable} wr
           JOIN ${stepAttemptsTable} sa
@@ -617,7 +619,7 @@ export class BackendPostgres implements Backend {
   ): Promise<JsonValue | undefined> {
     const workflowSignalsTable = this.workflowSignalsTable();
 
-    const [row] = await this.pg<{ data: JsonValue | null }[]>`
+    const [row] = await this.pg<Array<{ data: JsonValue | null }>>`
       SELECT "data"
       FROM ${workflowSignalsTable}
       WHERE "namespace_id" = ${this.namespaceId}
@@ -641,7 +643,7 @@ export class BackendPostgres implements Backend {
       : this.pg`ORDER BY "created_at" DESC, "id" DESC`;
     const workflowRunsTable = this.workflowRunsTable();
 
-    const rows = await this.pg<WorkflowRun[]>`
+    const rows = await this.pg<Array<WorkflowRun>>`
       SELECT ${this.pg(workflowRunColumns)}
       FROM ${workflowRunsTable}
       WHERE ${whereClause}
@@ -680,7 +682,7 @@ export class BackendPostgres implements Backend {
   async countWorkflowRuns(): Promise<WorkflowRunCounts> {
     const workflowRunsTable = this.workflowRunsTable();
 
-    const rows = await this.pg<{ status: string; count: string }[]>`
+    const rows = await this.pg<Array<{ status: string; count: string }>>`
       SELECT "status", COUNT(*) AS "count"
       FROM ${workflowRunsTable}
       WHERE "namespace_id" = ${this.namespaceId}
@@ -698,7 +700,7 @@ export class BackendPostgres implements Backend {
     // 3. claim the workflow run
     const workflowRunsTable = this.workflowRunsTable();
 
-    const [claimed] = await this.pg<WorkflowRun[]>`
+    const [claimed] = await this.pg<Array<WorkflowRun>>`
       WITH expired AS (
         UPDATE ${workflowRunsTable}
         SET
@@ -750,7 +752,7 @@ export class BackendPostgres implements Backend {
   ): Promise<WorkflowRun> {
     const workflowRunsTable = this.workflowRunsTable();
 
-    const [updated] = await this.pg<WorkflowRun[]>`
+    const [updated] = await this.pg<Array<WorkflowRun>>`
       UPDATE ${workflowRunsTable}
       SET
         "available_at" = ${this.pg`NOW() + ${params.leaseDurationMs} * INTERVAL '1 millisecond'`},
@@ -768,7 +770,7 @@ export class BackendPostgres implements Backend {
     // 'sleeping' and 'succeeded' statuses are deprecated
     const workflowRunsTable = this.workflowRunsTable();
 
-    const [updated] = await this.pg<WorkflowRun[]>`
+    const [updated] = await this.pg<Array<WorkflowRun>>`
       UPDATE ${workflowRunsTable}
       SET
         "status" = 'running',
@@ -807,7 +809,7 @@ export class BackendPostgres implements Backend {
     const workflowRunsTable = this.workflowRunsTable();
     const stepAttemptsTable = this.stepAttemptsTable();
 
-    const [updated] = await this.pg<WorkflowRun[]>`
+    const [updated] = await this.pg<Array<WorkflowRun>>`
       UPDATE ${workflowRunsTable} wr
       SET
         "available_at" = CASE
@@ -856,7 +858,7 @@ export class BackendPostgres implements Backend {
   ): Promise<WorkflowRun> {
     const workflowRunsTable = this.workflowRunsTable();
 
-    const [updated] = await this.pg<WorkflowRun[]>`
+    const [updated] = await this.pg<Array<WorkflowRun>>`
       UPDATE ${workflowRunsTable}
       SET
         "status" = 'completed',
@@ -901,7 +903,7 @@ export class BackendPostgres implements Backend {
 
     const workflowRunsTable = this.workflowRunsTable();
 
-    const [updated] = await this.pg<WorkflowRun[]>`
+    const [updated] = await this.pg<Array<WorkflowRun>>`
       UPDATE ${workflowRunsTable}
       SET
         "status" = ${failureUpdate.status},
@@ -929,7 +931,7 @@ export class BackendPostgres implements Backend {
   ): Promise<WorkflowRun> {
     const workflowRunsTable = this.workflowRunsTable();
 
-    const [updated] = await this.pg<WorkflowRun[]>`
+    const [updated] = await this.pg<Array<WorkflowRun>>`
       UPDATE ${workflowRunsTable}
       SET
         "status" = 'pending',
@@ -953,7 +955,7 @@ export class BackendPostgres implements Backend {
   ): Promise<WorkflowRun> {
     const workflowRunsTable = this.workflowRunsTable();
 
-    const [updated] = await this.pg<WorkflowRun[]>`
+    const [updated] = await this.pg<Array<WorkflowRun>>`
       UPDATE ${workflowRunsTable}
       SET
         "status" = 'canceled',
@@ -1025,7 +1027,7 @@ export class BackendPostgres implements Backend {
 
     // safety: every StepAttemptContext variant contains only JSON-compatible fields.
     const context = params.context as JsonValue;
-    const [stepAttempt] = await this.pg<StepAttempt[]>`
+    const [stepAttempt] = await this.pg<Array<StepAttempt>>`
       WITH owned_workflow_run AS (
         ${this.runningWorkflowRunOwnedByWorkerForUpdate(params)}
       )
@@ -1070,7 +1072,7 @@ export class BackendPostgres implements Backend {
   ): Promise<StepAttempt> {
     const stepAttemptsTable = this.stepAttemptsTable();
 
-    const [updated] = await this.pg<StepAttempt[]>`
+    const [updated] = await this.pg<Array<StepAttempt>>`
       WITH owned_workflow_run AS (
         ${this.runningWorkflowRunOwnedByWorkerForUpdate(params)}
       )
@@ -1095,7 +1097,7 @@ export class BackendPostgres implements Backend {
   ): Promise<StepAttempt | null> {
     const stepAttemptsTable = this.stepAttemptsTable();
 
-    const [stepAttempt] = await this.pg<StepAttempt[]>`
+    const [stepAttempt] = await this.pg<Array<StepAttempt>>`
       SELECT ${this.pg(stepAttemptColumns)}
       FROM ${stepAttemptsTable}
       WHERE "namespace_id" = ${this.namespaceId}
@@ -1120,7 +1122,7 @@ export class BackendPostgres implements Backend {
           .pg`ORDER BY "created_at" ASC, "step_index" ASC NULLS FIRST, "id" ASC`;
     const stepAttemptsTable = this.stepAttemptsTable();
 
-    const rows = await this.pg<StepAttempt[]>`
+    const rows = await this.pg<Array<StepAttempt>>`
       SELECT ${this.pg(stepAttemptColumns)}
       FROM ${stepAttemptsTable}
       WHERE ${whereClause}
@@ -1218,7 +1220,7 @@ export class BackendPostgres implements Backend {
    * @throws {Error} When the array is empty
    */
   private joinConditionsWithAnd(
-    conditions: PostgresFragment[],
+    conditions: Array<PostgresFragment>,
   ): PostgresFragment {
     let whereClause = conditions[0];
     if (!whereClause) throw new Error("No conditions");
@@ -1237,7 +1239,7 @@ export class BackendPostgres implements Backend {
   ): Promise<StepAttempt> {
     const stepAttemptsTable = this.stepAttemptsTable();
 
-    const [updated] = await this.pg<StepAttempt[]>`
+    const [updated] = await this.pg<Array<StepAttempt>>`
       WITH owned_workflow_run AS (
         ${this.runningWorkflowRunOwnedByWorkerForUpdate(params)}
       )
@@ -1268,7 +1270,7 @@ export class BackendPostgres implements Backend {
   async failStepAttempt(params: FailStepAttemptParams): Promise<StepAttempt> {
     const stepAttemptsTable = this.stepAttemptsTable();
 
-    const [updated] = await this.pg<StepAttempt[]>`
+    const [updated] = await this.pg<Array<StepAttempt>>`
       WITH owned_workflow_run AS (
         ${this.runningWorkflowRunOwnedByWorkerForUpdate(params)}
       )

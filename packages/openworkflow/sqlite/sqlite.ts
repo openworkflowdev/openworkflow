@@ -13,11 +13,11 @@ import type { SQLOutputValue } from "node:sqlite";
 export interface Database {
   exec(sql: string): void;
   prepare(sql: string): {
-    run(...params: unknown[]): { changes: number };
+    run(...params: Array<unknown>): { changes: number };
     get(
-      ...params: unknown[]
+      ...params: Array<unknown>
     ): Record<string, SQLOutputValue> | null | undefined;
-    all(...params: unknown[]): Record<string, SQLOutputValue>[];
+    all(...params: Array<unknown>): Array<Record<string, SQLOutputValue>>;
   };
   close(): void;
 }
@@ -66,7 +66,7 @@ export function newDatabase(path: string): Database {
  * migrations returns the list of migration SQL statements.
  * @returns Migration SQL statements
  */
-export function migrations(): string[] {
+export function migrations(): Array<string> {
   return [
     // 0 - init
     `CREATE TABLE IF NOT EXISTS "openworkflow_migrations" (

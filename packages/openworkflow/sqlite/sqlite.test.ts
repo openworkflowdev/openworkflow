@@ -345,7 +345,7 @@ describe("sqlite", () => {
         `SELECT "version" FROM "openworkflow_migrations" ORDER BY "version";`,
       );
       // safety: the migration table stores integer versions, and this query selects that column.
-      const versions = versionStmt.all() as { version: number }[];
+      const versions = versionStmt.all() as Array<{ version: number }>;
 
       // Should have all migration versions from 0 to latest
       const allMigrations = migrations();

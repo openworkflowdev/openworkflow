@@ -3,7 +3,7 @@ import { useState } from "react";
 
 type SelectableStep = Pick<StepAttempt, "id" | "status">;
 
-export function useStepSelection(steps: readonly SelectableStep[]) {
+export function useStepSelection(steps: ReadonlyArray<SelectableStep>) {
   const [selectedStepId, setSelectedStepId] = useState<string | null>(() =>
     getDefaultSelectedStepId(steps),
   );
@@ -20,7 +20,7 @@ export function useStepSelection(steps: readonly SelectableStep[]) {
 }
 
 function getDefaultSelectedStepId(
-  steps: readonly SelectableStep[],
+  steps: ReadonlyArray<SelectableStep>,
 ): string | null {
   const failedStep = steps.find((step) => step.status === "failed");
   if (failedStep) {

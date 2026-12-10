@@ -177,7 +177,7 @@ describe("encodeCursor / decodeCursor round-trip", () => {
   });
 
   test("round-trips arbitrary cursors", () => {
-    const cases: Cursor[] = [
+    const cases: Array<Cursor> = [
       { createdAt: new Date("2026-01-15T12:34:56.789Z"), id: "abc123" },
       { createdAt: new Date(0), id: "epoch" },
       { createdAt: new Date("1970-01-01T00:00:00.000Z"), id: "zero" },
