@@ -52,7 +52,7 @@
     "husky": "^9.1.7",
     "jscpd": "^5.4.3",
     "jsdom": "^31.0.1",
-    "knip": "^6.50.0",
+    "knip": "^6.53.0",
     "oxlint": "^1.96.0",
     "prettier": "^3.10.2",
     "prettier-plugin-packagejson": "^3.1.0",
