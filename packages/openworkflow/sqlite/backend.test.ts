@@ -104,12 +104,11 @@ describe("BackendSqlite.createWorkflowRun error handling", () => {
   });
 
   test("swallows rollback failures and wraps non-Error thrown values", async () => {
-    const calls: string[] = [];
+    const calls: Array<string> = [];
     const fakeDb: Database = {
       exec(sql: string) {
         calls.push(sql);
         if (sql === "BEGIN IMMEDIATE") {
-          // oxlint-disable-next-line typescript/only-throw-error
           throw "busy";
         }
         if (sql === "ROLLBACK") throw new Error("cannot rollback");

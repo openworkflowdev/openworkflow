@@ -63,6 +63,7 @@ import {
   WORKFLOW_STEP_LIMIT,
 } from "./step-history.js";
 import type { Span } from "@opentelemetry/api";
+import { isDate } from "node:util/types";
 
 export {
   WORKFLOW_STEP_LIMIT,
@@ -222,11 +223,10 @@ function resolveWaitTimeoutAt(
     return defaultWaitTimeoutAt();
   }
 
-  if (timeout instanceof Date) {
+  if (isDate(timeout)) {
     return timeout;
   }
 
-  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- numeric timeouts are milliseconds, strings are duration expressions
   if (typeof timeout === "number") {
     if (!Number.isFinite(timeout) || timeout < 0) {
       throw new Error("Timeout must be a non-negative number");
@@ -321,8 +321,8 @@ async function completeElapsedRunningSleepAttempts(
 async function listAllStepAttemptsForWorkflowRun(
   backend: Readonly<Backend>,
   workflowRunId: string,
-): Promise<StepAttempt[]> {
-  const attempts: StepAttempt[] = [];
+): Promise<Array<StepAttempt>> {
+  const attempts: Array<StepAttempt> = [];
   let cursor: string | undefined;
   do {
     const params: ListStepAttemptsParams = {
@@ -822,7 +822,7 @@ class StepExecutor implements StepApi {
       signal: string;
       data?: JsonValue;
     }>,
-  ): Promise<{ workflowRunIds: string[] }> {
+  ): Promise<{ workflowRunIds: Array<string> }> {
     const stepName = this.history.resolveStepName(
       options.name ?? options.signal,
     );
@@ -830,7 +830,7 @@ class StepExecutor implements StepApi {
     const existingAttempt = this.history.findCached(stepName);
     if (existingAttempt) {
       // safety: this signal-send step persists the backend result containing workflowRunIds.
-      return existingAttempt.output as { workflowRunIds: string[] };
+      return existingAttempt.output as { workflowRunIds: Array<string> };
     }
 
     const runningAttempt = this.history.findRunning(stepName);
@@ -851,7 +851,7 @@ class StepExecutor implements StepApi {
     stepName: string,
     attempt: Readonly<StepAttempt>,
     options: Readonly<{ signal: string; data?: JsonValue }>,
-  ): Promise<{ workflowRunIds: string[] }> {
+  ): Promise<{ workflowRunIds: Array<string> }> {
     try {
       const result = await traceOperation(
         SPAN_NAMES.SIGNAL_SEND,
@@ -884,7 +884,7 @@ class StepExecutor implements StepApi {
         ...result,
       });
       // safety: this signal-send step persists the backend result containing workflowRunIds.
-      return completed.output as { workflowRunIds: string[] };
+      return completed.output as { workflowRunIds: Array<string> };
     } catch (error) {
       return await this.failStepWithError(
         stepName,

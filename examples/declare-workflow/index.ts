@@ -91,9 +91,9 @@ async function main() {
   await worker.start();
 
   console.log(`Running ${String(n)} workflows...`);
-  const runCreatePromises: ReturnType<
-    typeof ow.runWorkflow<SummarizeDocInput, SummarizeDocOutput>
-  >[] = [];
+  const runCreatePromises: Array<
+    ReturnType<typeof ow.runWorkflow<SummarizeDocInput, SummarizeDocOutput>>
+  > = [];
   for (let i = 0; i < n; i++) {
     runCreatePromises.push(
       ow.runWorkflow(summarizeDocSpec, {

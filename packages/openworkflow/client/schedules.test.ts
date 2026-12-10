@@ -5,7 +5,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { z } from "zod";
 
 describe("schedule client and startup declarations", () => {
-  const backends: BackendSqlite[] = [];
+  const backends: Array<BackendSqlite> = [];
   function setup() {
     const backend = BackendSqlite.connect(":memory:");
     backends.push(backend);

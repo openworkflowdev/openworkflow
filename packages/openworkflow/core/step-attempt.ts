@@ -88,7 +88,7 @@ export type StepAttemptCache = ReadonlyMap<string, StepAttempt>;
  * @returns An immutable map of step name to successful attempt
  */
 export function createStepAttemptCacheFromAttempts(
-  attempts: readonly StepAttempt[],
+  attempts: ReadonlyArray<StepAttempt>,
 ): StepAttemptCache {
   // 'succeeded' status is deprecated in favor of 'completed'
   const successfulAttempts = attempts.filter(
@@ -132,7 +132,6 @@ export function addToStepAttemptCache(
  * @param result - The result from a step function
  * @returns A JSON-serializable value
  */
-// oxlint-disable-next-line anti-slop/no-unknown-parameters -- workflow callbacks can return arbitrary values before persistence
 export function normalizeStepOutput(result: unknown): JsonValue {
   // safety: step outputs follow the JSON persistence contract; undefined is normalized to null.
   return (result ?? null) as JsonValue;

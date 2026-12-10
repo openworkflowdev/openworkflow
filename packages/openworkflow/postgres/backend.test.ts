@@ -26,7 +26,7 @@ interface StepMutationCase {
   mutate: (context: StepMutationContext) => Promise<StepAttempt>;
 }
 
-const STEP_MUTATION_CASES: StepMutationCase[] = [
+const STEP_MUTATION_CASES: Array<StepMutationCase> = [
   {
     name: "child-link update",
     mutate: async (context) =>
@@ -67,7 +67,7 @@ async function waitForPostgresBackendLock(
   const timeoutAt = Date.now() + 2000;
 
   while (Date.now() < timeoutAt) {
-    const [activity] = await pg<{ waitEventType: string | null }[]>`
+    const [activity] = await pg<Array<{ waitEventType: string | null }>>`
       SELECT "wait_event_type" AS "waitEventType"
       FROM "pg_stat_activity"
       WHERE "pid" = ${backendPid}
@@ -191,7 +191,7 @@ describe("BackendPostgres.fromPool", () => {
 
 describe("BackendPostgres idempotency advisory locks", () => {
   test("uses a transaction-scoped advisory lock", async () => {
-    const queries: string[] = [];
+    const queries: Array<string> = [];
     const pg = newPostgresMaxOne(DEFAULT_POSTGRES_URL, {
       debug: (_connection, query) => {
         queries.push(query);
@@ -229,7 +229,7 @@ describe("BackendPostgres idempotency advisory locks", () => {
   });
 
   test("rolls back and releases the reserved connection after an insert error", async () => {
-    const queries: string[] = [];
+    const queries: Array<string> = [];
     const pg = newPostgresMaxOne(DEFAULT_POSTGRES_URL, {
       debug: (_connection, query) => {
         queries.push(query);
@@ -418,7 +418,7 @@ describe("BackendPostgres step-attempt lease fencing", () => {
           availableAt: null,
           deadlineAt: null,
         });
-        const [backendConnection] = await backendPool<{ pid: number }[]>`
+        const [backendConnection] = await backendPool<Array<{ pid: number }>>`
           SELECT pg_backend_pid() AS "pid"
         `;
         if (!backendConnection) {
@@ -511,7 +511,7 @@ describe("BackendPostgres schema option", () => {
       try {
         const workflowRunsTable = pg`${pg(schema)}.${pg("workflow_runs")}`;
 
-        const [record] = await pg<{ id: string }[]>`
+        const [record] = await pg<Array<{ id: string }>>`
           SELECT "id"
           FROM ${workflowRunsTable}
           WHERE "namespace_id" = ${namespaceId}
@@ -580,10 +580,10 @@ describe("BackendPostgres schema option", () => {
         const workflowRunsTable = pg`${pg(schema)}.${pg("workflow_runs")}`;
 
         const [record] = await pg<
-          {
+          Array<{
             id: string;
             status: string;
-          }[]
+          }>
         >`
           SELECT "id", "status"
           FROM ${workflowRunsTable}
@@ -642,7 +642,7 @@ describe("BackendPostgres JSON key preservation", () => {
       const pg = newPostgresMaxOne(DEFAULT_POSTGRES_URL);
       try {
         const workflowRunsTable = pg`${pg(DEFAULT_SCHEMA)}.${pg("workflow_runs")}`;
-        const [record] = await pg<{ input: typeof input }[]>`
+        const [record] = await pg<Array<{ input: typeof input }>>`
           SELECT "input"
           FROM ${workflowRunsTable}
           WHERE "namespace_id" = ${namespaceId}

@@ -9,9 +9,9 @@ export const MIGRATION_WAIT_TIMEOUT_MS = 5 * 60 * 1000;
  * @returns SQL batches to execute sequentially
  */
 export function pendingStatements(
-  migrations: readonly string[],
+  migrations: ReadonlyArray<string>,
   version: number,
-): string[] {
+): Array<string> {
   return migrations
     .slice(version + 1)
     .flatMap((sql) => sql.split("-- statement-breakpoint"));

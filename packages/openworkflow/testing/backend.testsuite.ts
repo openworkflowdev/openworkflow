@@ -622,7 +622,7 @@ export function testBackend(options: TestBackendOptions): void {
 
       test("paginates workflow runs", async () => {
         const backend = await setup();
-        const runs: WorkflowRun[] = [];
+        const runs: Array<WorkflowRun> = [];
         for (let i = 0; i < 5; i++) {
           runs.push(await createPendingWorkflowRun(backend));
           await sleep(10);
@@ -689,7 +689,7 @@ export function testBackend(options: TestBackendOptions): void {
       test("paginates correctly with id as tiebreaker when multiple items have the same created_at timestamp", async () => {
         const backend = await setup();
 
-        const runs: WorkflowRun[] = [];
+        const runs: Array<WorkflowRun> = [];
         for (let i = 0; i < 5; i++) {
           runs.push(await createPendingWorkflowRun(backend));
         }
@@ -804,7 +804,7 @@ export function testBackend(options: TestBackendOptions): void {
       test("paginates workflow runs with a status filter", async () => {
         const backend = await setup();
 
-        const failedRuns: WorkflowRun[] = [];
+        const failedRuns: Array<WorkflowRun> = [];
         for (let i = 0; i < 3; i++) {
           const claimed = await createClaimedWorkflowRun(backend);
           const workerId = claimed.workerId;
@@ -2818,7 +2818,7 @@ export function testBackend(options: TestBackendOptions): void {
 
       test("fans out to multiple waiters", async () => {
         const signalString = `fan-out-${randomUUID()}`;
-        const runs: WorkflowRun[] = [];
+        const runs: Array<WorkflowRun> = [];
 
         for (let i = 0; i < 3; i++) {
           const run = await createClaimedWorkflowRun(backend);

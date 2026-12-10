@@ -15,14 +15,14 @@ export interface OpenWorkflowConfig {
    * @example "./openworkflow"
    * @example ["./openworkflow", "./src/openworkflow", "./workflows"]
    */
-  dirs?: string | string[];
+  dirs?: string | Array<string>;
   /**
    * Glob patterns to ignore when discovering workflow files.
    * Patterns are matched against paths relative to the config directory.
    * @example ["**\\/*.run.*"]
    * @example ["**\\/*.test.*", "**\\/__fixtures__/**"]
    */
-  ignorePatterns?: string[];
+  ignorePatterns?: Array<string>;
 }
 
 export type WorkerConfig = Pick<
@@ -121,7 +121,6 @@ async function importConfigFile(filePath: string): Promise<LoadedConfig> {
       default: true,
     });
 
-    // oxlint-disable-next-line anti-slop/no-runtime-typeof -- imported JS configs need a runtime object check
     if (typeof config !== "object" || config === null) {
       throw new Error("Config must export an object.");
     }

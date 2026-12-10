@@ -1,8 +1,9 @@
-import antiSlop from "./tools/oxlint/anti-slop.mjs";
+import cloudflare from "@cloudflare/oxlint-config";
 import { defineConfig } from "oxlint";
 
 // cspell:ignore activedescendant
 export default defineConfig({
+  extends: [cloudflare],
   categories: {
     correctness: "error",
     nursery: "error",
@@ -20,7 +21,6 @@ export default defineConfig({
     "apps/dashboard/src/routeTree.gen.ts",
     "commitlint.config.js",
   ],
-  jsPlugins: [{ name: "anti-slop", specifier: "./tools/oxlint/anti-slop.mjs" }],
   options: {
     denyWarnings: true,
     reportUnusedDisableDirectives: "error",
@@ -40,18 +40,6 @@ export default defineConfig({
     "vitest",
   ],
   rules: {
-    // https://github.com/dmmulroy/anti-slop
-    ...Object.fromEntries(
-      Object.keys(antiSlop.rules).map((name) => [`anti-slop/${name}`, "error"]),
-    ),
-    // to enable
-    "anti-slop/no-runtime-typeof": ["error", { allowInTypeGuards: true }],
-    "anti-slop/require-readable-spacing": "allow",
-    "anti-slop/require-safety-comment-for-type-assertion": [
-      "error",
-      { markers: ["safety"] },
-    ],
-
     "eslint/max-lines": "allow",
     "eslint/max-lines-per-function": ["error", 80],
     "eslint/max-statements": ["error", 35],
@@ -146,7 +134,6 @@ export default defineConfig({
     "typescript/return-await": ["error", "error-handling-correctness-only"],
     "typescript/strict-boolean-expressions": "allow",
     "typescript/strict-void-return": "allow",
-    // anti-slop allows unknown error inputs named cause
     "unicorn/catch-error-name": ["error", { ignore: ["^cause$"] }],
     "unicorn/no-null": "allow",
     "unicorn/max-nested-calls": "allow",

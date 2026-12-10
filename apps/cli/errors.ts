@@ -39,7 +39,7 @@ export async function exit(code: number): Promise<never> {
  * @param fn - Action handler
  * @returns Wrapped handler
  */
-export function withErrorHandling<T extends unknown[]>(
+export function withErrorHandling<T extends Array<unknown>>(
   fn: (...args: T) => void | Promise<void>,
 ): (...args: T) => Promise<void> {
   return async (...args: T) => {

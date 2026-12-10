@@ -17,9 +17,11 @@ export interface WorkflowSpec<Input, Output, RawInput> {
   /** The retry policy for the workflow. */
   readonly retryPolicy?: Partial<RetryPolicy>;
   /** Persist these schedules when a worker starts; the last declaration wins. */
-  readonly schedules?: readonly (WorkflowScheduleOptions & {
-    input?: RawInput;
-  })[];
+  readonly schedules?: ReadonlyArray<
+    WorkflowScheduleOptions & {
+      input?: RawInput;
+    }
+  >;
   /** Phantom type carrier - won't exist at runtime. */
   readonly __types?: {
     output: Output;

@@ -57,7 +57,7 @@ describe("postgres", () => {
       );
       await migrate(DEFAULT_POSTGRES_URL, schema);
 
-      const versions = await pg.unsafe<{ version: number }[]>(
+      const versions = await pg.unsafe<Array<{ version: number }>>(
         `SELECT "version" FROM "${schema}"."openworkflow_migrations" ORDER BY "version";`,
       );
 
@@ -73,7 +73,7 @@ describe("postgres", () => {
       await pg.unsafe(`DELETE FROM "${schema}"."openworkflow_migrations"`);
       await migrate(DEFAULT_POSTGRES_URL, schema);
 
-      const versions = await pg.unsafe<{ version: string }[]>(
+      const versions = await pg.unsafe<Array<{ version: string }>>(
         `SELECT version FROM "${schema}"."openworkflow_migrations"`,
       );
 
@@ -126,7 +126,7 @@ describe("postgres", () => {
 
         expect(invalidAfter).toEqual(invalidBefore);
 
-        const versions = await pg.unsafe<{ version: string }[]>(
+        const versions = await pg.unsafe<Array<{ version: string }>>(
           `SELECT version FROM "${schema}"."openworkflow_migrations" WHERE version >= 4`,
         );
 
@@ -136,7 +136,7 @@ describe("postgres", () => {
           `DROP INDEX CONCURRENTLY "${schema}"."workflow_runs_status_available_at_created_at_idx"`,
         );
         await migrate(DEFAULT_POSTGRES_URL, schema);
-        const [index] = await pg<{ valid: boolean }[]>`
+        const [index] = await pg<Array<{ valid: boolean }>>`
           SELECT i.indisvalid AS valid FROM pg_index i
           JOIN pg_class c ON c.oid = i.indexrelid
           JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -168,7 +168,7 @@ describe("postgres", () => {
           code: "55P03",
         });
 
-        const versions = await pg.unsafe<{ version: string }[]>(
+        const versions = await pg.unsafe<Array<{ version: string }>>(
           `SELECT version FROM "${schema}"."openworkflow_migrations" WHERE version = 6`,
         );
 
@@ -197,7 +197,7 @@ describe("postgres", () => {
         await expect
           .poll(
             async () => {
-              const [session] = await pg<{ pid: number }[]>`
+              const [session] = await pg<Array<{ pid: number }>>`
             SELECT pid FROM pg_stat_activity
             WHERE application_name = ${`openworkflow:migrate:${schema}`}
               AND state = 'idle' AND query LIKE '%pg_try_advisory_lock%'`;
@@ -229,7 +229,7 @@ describe("postgres", () => {
       await dropSchema(pg, testSchema);
       await dropSchema(pg, testSchema);
 
-      const schemaExists = await pg.unsafe<{ exists: boolean }[]>(
+      const schemaExists = await pg.unsafe<Array<{ exists: boolean }>>(
         `
         SELECT EXISTS (
           SELECT 1

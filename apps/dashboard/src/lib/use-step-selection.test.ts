@@ -16,7 +16,7 @@ describe("useStepSelection", () => {
         { id: "failed", status: "failed" },
         { id: "running", status: "running" },
         { id: "last", status: "completed" },
-      ] satisfies SelectableStep[],
+      ] satisfies Array<SelectableStep>,
     });
 
     expect(result.current[0]).toBe("failed");
@@ -37,7 +37,7 @@ describe("useStepSelection", () => {
   });
 
   it("preserves a user's selection across polling updates", () => {
-    const steps: SelectableStep[] = [
+    const steps: Array<SelectableStep> = [
       { id: "first", status: "completed" },
       { id: "last", status: "running" },
     ];
@@ -54,9 +54,9 @@ describe("useStepSelection", () => {
   });
 
   it("commits only a valid selection when pages change or become empty", () => {
-    const committedSelections: (string | null)[] = [];
+    const committedSelections: Array<string | null> = [];
     const { result, rerender } = renderHook(
-      (steps: SelectableStep[]) => {
+      (steps: Array<SelectableStep>) => {
         const selection = useStepSelection(steps);
         useLayoutEffect(() => {
           committedSelections.push(selection[0]);
@@ -82,7 +82,7 @@ describe("useStepSelection", () => {
   });
 
   it("does not restore a discarded selection when that step returns", () => {
-    const steps: SelectableStep[] = [{ id: "old", status: "failed" }];
+    const steps: Array<SelectableStep> = [{ id: "old", status: "failed" }];
     const { result, rerender } = renderHook(useStepSelection, {
       initialProps: steps,
     });

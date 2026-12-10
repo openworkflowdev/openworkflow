@@ -182,7 +182,6 @@ export function linkToCreationSpan(
     if (
       origin &&
       otel?.isSpanContextValid(origin) &&
-      // oxlint-disable-next-line anti-slop/no-runtime-typeof -- older providers may not implement addLink
       typeof span?.addLink === "function"
     ) {
       span.addLink({ context: origin });
@@ -254,7 +253,6 @@ export function recordError(span: Span | undefined, cause: unknown): void {
     observe(() => (cause instanceof Error ? cause.message : String(cause))) ??
     "Unknown error";
   const type =
-    // oxlint-disable-next-line anti-slop/no-runtime-typeof -- telemetry records the runtime type of non-Error failures
     observe(() => (cause instanceof Error ? cause.name : typeof cause)) ??
     "unknown";
   setAttributes(span, {

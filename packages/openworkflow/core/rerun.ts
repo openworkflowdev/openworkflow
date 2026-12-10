@@ -21,7 +21,7 @@ interface PreparedWorkflowRerun {
 export function prepareWorkflowRerun(
   source: Readonly<WorkflowRun> | null,
   request: Readonly<RerunWorkflowRunParams>,
-  steps: readonly Pick<StepAttempt, "stepName" | "stepIndex" | "status">[],
+  steps: ReadonlyArray<Pick<StepAttempt, "stepName" | "stepIndex" | "status">>,
 ): PreparedWorkflowRerun {
   if (!source) {
     throw new Error(`Workflow run ${request.workflowRunId} does not exist`);

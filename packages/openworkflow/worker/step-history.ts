@@ -40,7 +40,7 @@ export interface StepExecutionState {
  * @returns Successful cache plus failed-attempt counts by step name
  */
 export function createStepExecutionStateFromAttempts(
-  attempts: readonly StepAttempt[],
+  attempts: ReadonlyArray<StepAttempt>,
 ): StepExecutionState {
   const cache = new Map<string, StepAttempt>();
   const failedCountsByStepName = new Map<string, number>();
@@ -146,7 +146,7 @@ export interface RunningWait {
  * @returns Earliest wait and its timestamp, or null when none exists
  */
 function getEarliestRunningWait(
-  attempts: readonly StepAttempt[],
+  attempts: ReadonlyArray<StepAttempt>,
 ): RunningWait | null {
   let earliest: RunningWait | null = null;
 
@@ -168,7 +168,7 @@ function getEarliestRunningWait(
  * Options for constructing a {@link StepHistory}.
  */
 export interface StepHistoryOptions {
-  attempts: readonly StepAttempt[];
+  attempts: ReadonlyArray<StepAttempt>;
   stepIndices?: ReadonlyMap<string, number>;
   stepLimit?: number;
 }

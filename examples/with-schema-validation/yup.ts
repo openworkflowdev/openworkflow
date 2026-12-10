@@ -81,7 +81,7 @@ async function main() {
   await worker.start();
 
   console.log(`Running ${String(n)} workflows...`);
-  const runCreatePromises: ReturnType<typeof summarizeDoc.run>[] = [];
+  const runCreatePromises: Array<ReturnType<typeof summarizeDoc.run>> = [];
   for (let i = 0; i < n; i++) {
     runCreatePromises.push(
       summarizeDoc.run({

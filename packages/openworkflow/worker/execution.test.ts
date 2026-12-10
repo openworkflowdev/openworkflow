@@ -14,6 +14,7 @@ import {
   executeWorkflow,
 } from "./execution.js";
 import { randomUUID } from "node:crypto";
+import { isDate } from "node:util/types";
 import { describe, test, expect, vi } from "vitest";
 import { z } from "zod";
 
@@ -2008,7 +2009,7 @@ describe("StepExecutor", () => {
       const parent = client.defineWorkflow<
         undefined,
         {
-          childResults: { childId: number; childRunId: string }[];
+          childResults: Array<{ childId: number; childRunId: string }>;
           notifyMessage: string;
         }
       >(
@@ -2153,7 +2154,7 @@ describe("StepExecutor", () => {
       const parent = client.defineWorkflow<
         undefined,
         {
-          childResults: { childId: number; childRunId: string }[];
+          childResults: Array<{ childId: number; childRunId: string }>;
           notifyMessage: string;
         }
       >(
@@ -2286,7 +2287,7 @@ describe("StepExecutor", () => {
       const parent = client.defineWorkflow<
         undefined,
         {
-          childResults: { childId: number; childRunId: string }[];
+          childResults: Array<{ childId: number; childRunId: string }>;
           notifyMessage: string;
         }
       >(
@@ -3739,7 +3740,6 @@ describe("executeWorkflow", () => {
         { name: "non-error-workflow" },
         async ({ step }) => {
           await step.run({ name: "throw-object" }, () => {
-            // oxlint-disable-next-line typescript/only-throw-error
             throw { custom: "error", code: 500 };
           });
           return "nope";
@@ -3855,7 +3855,7 @@ describe("executeWorkflow", () => {
 
       const workflow = client.defineWorkflow(
         { name: "array-workflow" },
-        ({ input }: { input: { numbers: number[] } }) => {
+        ({ input }: { input: { numbers: Array<number> } }) => {
           return input.numbers.reduce((a, b) => a + b, 0);
         },
       );
@@ -3937,7 +3937,7 @@ describe("executeWorkflow", () => {
       const backend = await createTestBackend();
       const client = new OpenWorkflow({ backend });
 
-      const order: string[] = [];
+      const order: Array<string> = [];
       const workflow = client.defineWorkflow(
         { name: "sequence-workflow" },
         async ({ step }) => {
@@ -4013,8 +4013,8 @@ describe("executeWorkflow", () => {
           return {
             id: run.id,
             workflowName: run.workflowName,
-            createdAtIsDate: run.createdAt instanceof Date,
-            startedAtIsDate: run.startedAt instanceof Date,
+            createdAtIsDate: isDate(run.createdAt),
+            startedAtIsDate: isDate(run.startedAt),
             createdAtMs: run.createdAt.getTime(),
             startedAtMs: run.startedAt?.getTime() ?? null,
           };
@@ -4078,11 +4078,11 @@ describe("executeWorkflow", () => {
     test("keeps id and timestamps stable across replay", async () => {
       const backend = await createTestBackend();
       const client = new OpenWorkflow({ backend });
-      const snapshots: {
+      const snapshots: Array<{
         id: string;
         createdAt: number;
         startedAt: number | null;
-      }[] = [];
+      }> = [];
 
       const workflow = client.defineWorkflow(
         { name: "run-replay-stable" },

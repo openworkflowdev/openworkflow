@@ -14,7 +14,6 @@ export declare namespace StandardSchemaV1 {
     readonly vendor: string;
     /** Validates unknown input values. */
     readonly validate: (
-      // oxlint-disable-next-line anti-slop/no-unknown-parameters -- standard schema validators must accept input before validation
       value: unknown,
     ) => Result<Output> | Promise<Result<Output>>;
     /** Inferred types associated with the schema. */
@@ -35,7 +34,7 @@ export declare namespace StandardSchemaV1 {
   /** The result interface if validation fails. */
   export interface FailureResult {
     /** The issues of failed validation. */
-    readonly issues: readonly Issue[];
+    readonly issues: ReadonlyArray<Issue>;
   }
 
   /** The issue interface of the failure output. */
@@ -43,7 +42,7 @@ export declare namespace StandardSchemaV1 {
     /** The error message of the issue. */
     readonly message: string;
     /** The path of the issue, if any. */
-    readonly path?: readonly (PropertyKey | PathSegment)[] | undefined;
+    readonly path?: ReadonlyArray<PropertyKey | PathSegment> | undefined;
   }
 
   /** The path segment interface of the issue. */

@@ -224,7 +224,7 @@ describe("normalizeStepOutput", () => {
   });
 
   test("passes through empty array", () => {
-    const arr: unknown[] = [];
+    const arr: Array<unknown> = [];
 
     expect(normalizeStepOutput(arr)).toBe(arr);
   });

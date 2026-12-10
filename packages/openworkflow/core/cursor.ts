@@ -85,7 +85,7 @@ export function decodeListCursor(
  * @returns Paginated response with next/prev cursors
  */
 export function buildPaginatedResponse<T extends Cursor>(
-  rows: readonly T[],
+  rows: ReadonlyArray<T>,
   limit: number,
   hasAfter: boolean,
   hasBefore: boolean,
@@ -118,10 +118,10 @@ export function buildPaginatedResponse<T extends Cursor>(
  * @returns Rows trimmed to the page size
  */
 function trimOverflow<T>(
-  rows: readonly T[],
+  rows: ReadonlyArray<T>,
   overflow: boolean,
   hasBefore: boolean,
-): T[] {
+): Array<T> {
   if (!overflow) return [...rows];
   return hasBefore ? rows.slice(1) : rows.slice(0, -1);
 }

@@ -13,7 +13,7 @@ export interface ChildRunRelation {
 }
 
 export interface RunListProps {
-  runs: WorkflowRun[];
+  runs: Array<WorkflowRun>;
   childRunRelationsByRunId?: Record<string, ChildRunRelation | undefined>;
   title?: string;
   showHeader?: boolean;

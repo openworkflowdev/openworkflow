@@ -197,7 +197,7 @@ export class BackendSqlite implements Backend {
   ): Promise<PaginatedResponse<WorkflowSchedule>> {
     const cursor = decodeListCursor(params);
     const limit = params.limit ?? DEFAULT_PAGINATION_PAGE_SIZE;
-    const values: unknown[] = [this.namespaceId];
+    const values: Array<unknown> = [this.namespaceId];
     let where = "namespace_id=?";
     if (cursor) {
       where += ` AND (created_at,id) ${params.before ? "<" : ">"} (?,?)`;
@@ -210,7 +210,7 @@ export class BackendSqlite implements Backend {
         `SELECT * FROM workflow_schedules WHERE ${where}
       ORDER BY created_at ${order},id ${order} LIMIT ?`,
       )
-      .all(...values, limit + 1) as WorkflowScheduleRow[];
+      .all(...values, limit + 1) as Array<WorkflowScheduleRow>;
     return buildPaginatedResponse(
       rows.map((row) => rowToWorkflowSchedule(row)),
       limit,
@@ -276,10 +276,12 @@ export class BackendSqlite implements Backend {
           `SELECT id,workflow_name,input,cron,timezone FROM workflow_schedules
         WHERE namespace_id=? AND next_run_at<=? ORDER BY next_run_at,id LIMIT ?`,
         )
-        .all(this.namespaceId, before, params.limit) as Pick<
-        WorkflowScheduleRow,
-        "id" | "workflow_name" | "input" | "cron" | "timezone"
-      >[];
+        .all(this.namespaceId, before, params.limit) as Array<
+        Pick<
+          WorkflowScheduleRow,
+          "id" | "workflow_name" | "input" | "cron" | "timezone"
+        >
+      >;
       const update = this.db
         .prepare(`UPDATE workflow_schedules SET next_run_at=?,updated_at=?
         WHERE namespace_id=? AND id=?`);
@@ -382,10 +384,9 @@ export class BackendSqlite implements Backend {
         WHERE "namespace_id" = ? AND "workflow_run_id" = ?
       `,
               )
-              .all(this.namespaceId, request.workflowRunId) as Pick<
-              StepAttemptRow,
-              "step_name" | "step_index" | "status"
-            >[]);
+              .all(this.namespaceId, request.workflowRunId) as Array<
+              Pick<StepAttemptRow, "step_name" | "step_index" | "status">
+            >);
       const { params, stepIndex } = prepareWorkflowRerun(
         source ? rowToWorkflowRun(source) : null,
         request,
@@ -551,7 +552,7 @@ export class BackendSqlite implements Backend {
           this.namespaceId,
           params.signal,
           params.idempotencyKey,
-        ) as { workflow_run_id: string }[];
+        ) as Array<{ workflow_run_id: string }>;
         if (existing.length > 0) {
           this.db.exec("COMMIT");
           return Promise.resolve({
@@ -572,10 +573,13 @@ export class BackendSqlite implements Backend {
           AND wr."status" IN ('pending', 'running', 'sleeping')
       `);
       // safety: the query selects these non-null text identifiers from the signal and step tables.
-      const waiters = waitersStmt.all(this.namespaceId, params.signal) as {
+      const waiters = waitersStmt.all(
+        this.namespaceId,
+        params.signal,
+      ) as Array<{
         id: string;
         workflow_run_id: string;
-      }[];
+      }>;
 
       if (waiters.length === 0) {
         this.db.exec("COMMIT");
@@ -1103,10 +1107,10 @@ export class BackendSqlite implements Backend {
     `);
 
     // safety: the grouped query returns the stored status and COUNT(*) as a numeric count.
-    const rows = stmt.all(this.namespaceId) as {
+    const rows = stmt.all(this.namespaceId) as Array<{
       status: string;
       count: number;
-    }[];
+    }>;
     return toWorkflowRunCounts(rows);
   }
 
@@ -1118,7 +1122,7 @@ export class BackendSqlite implements Backend {
     const cursor = decodeListCursor(params);
 
     const conditions = ['"namespace_id" = ?'];
-    const values: unknown[] = [this.namespaceId];
+    const values: Array<unknown> = [this.namespaceId];
 
     if (params.status) {
       conditions.push(`"status" = ?`);
@@ -1143,7 +1147,7 @@ export class BackendSqlite implements Backend {
       LIMIT ?
     `);
     // safety: this query selects workflow_runs columns defined by our SQLite migrations.
-    const rows = stmt.all(...values, limit + 1) as WorkflowRunRow[];
+    const rows = stmt.all(...values, limit + 1) as Array<WorkflowRunRow>;
     return Promise.resolve(
       buildPaginatedResponse(
         rows.map((row) => rowToWorkflowRun(row)),
@@ -1162,7 +1166,7 @@ export class BackendSqlite implements Backend {
     const cursor = decodeListCursor(params);
 
     const conditions = ['"namespace_id" = ?', '"workflow_run_id" = ?'];
-    const values: unknown[] = [this.namespaceId, params.workflowRunId];
+    const values: Array<unknown> = [this.namespaceId, params.workflowRunId];
     if (cursor) {
       const op = before ? "<" : ">";
       conditions.push(
@@ -1183,7 +1187,7 @@ export class BackendSqlite implements Backend {
       LIMIT ?
     `);
     // safety: this query selects step_attempts columns defined by our SQLite migrations.
-    const rows = stmt.all(...values, limit + 1) as StepAttemptRow[];
+    const rows = stmt.all(...values, limit + 1) as Array<StepAttemptRow>;
     return Promise.resolve(
       buildPaginatedResponse(
         rows.map((row) => rowToStepAttempt(row)),

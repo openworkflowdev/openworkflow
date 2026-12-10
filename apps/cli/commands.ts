@@ -435,7 +435,7 @@ export async function workerStart(
 
 interface DashboardSpawnOptions {
   command: string;
-  args: string[];
+  args: Array<string>;
   spawnOptions: {
     stdio: "inherit";
     env: NodeJS.ProcessEnv;
@@ -604,7 +604,7 @@ async function checkBackendConnection(
  */
 function getWorkflowDirectories(
   config: Awaited<ReturnType<typeof loadConfig>>["config"],
-): string[] {
+): Array<string> {
   if (config.dirs) {
     return Array.isArray(config.dirs) ? config.dirs : [config.dirs];
   }
@@ -633,10 +633,10 @@ function formatWorkflowIdentity(name: string, version: string | null): string {
  * @returns Array of duplicate metadata
  */
 function findDuplicateWorkflows(
-  workflows: Workflow<unknown, unknown, unknown>[],
-): DuplicateWorkflow[] {
+  workflows: Array<Workflow<unknown, unknown, unknown>>,
+): Array<DuplicateWorkflow> {
   const workflowKeys = new Map<string, DuplicateWorkflow>();
-  const duplicates: DuplicateWorkflow[] = [];
+  const duplicates: Array<DuplicateWorkflow> = [];
 
   for (const workflow of workflows) {
     const name = workflow.spec.name;
@@ -664,7 +664,7 @@ function findDuplicateWorkflows(
  * @throws {CLIError} When duplicate workflows are found
  */
 function assertNoDuplicateWorkflows(
-  workflows: Workflow<unknown, unknown, unknown>[],
+  workflows: Array<Workflow<unknown, unknown, unknown>>,
 ): void {
   const duplicates = findDuplicateWorkflows(workflows);
   if (duplicates.length === 0) return;
@@ -687,7 +687,7 @@ function assertNoDuplicateWorkflows(
  * @param workflows - Array of discovered workflows
  */
 function printDiscoveredWorkflows(
-  workflows: Workflow<unknown, unknown, unknown>[],
+  workflows: Array<Workflow<unknown, unknown, unknown>>,
 ): void {
   consola.log("");
   consola.info(
@@ -795,7 +795,7 @@ function globToRegExp(pattern: string): RegExp {
 function isIgnoredFile(
   filePath: string,
   baseDir: string,
-  matchers: RegExp[],
+  matchers: Array<RegExp>,
 ): boolean {
   if (matchers.length === 0) return false;
 
@@ -821,11 +821,11 @@ function isIgnoredFile(
  * @returns Array of absolute file paths
  */
 export function discoverWorkflowFiles(
-  dirs: string[],
+  dirs: Array<string>,
   baseDir: string,
-  ignorePatterns: string[] = [],
-): string[] {
-  const discoveredFiles: string[] = [];
+  ignorePatterns: Array<string> = [],
+): Array<string> {
+  const discoveredFiles: Array<string> = [];
   const patterns = [...DEFAULT_IGNORE_PATTERNS, ...ignorePatterns];
   const matchers = patterns.map((pattern) => globToRegExp(pattern));
 
@@ -879,9 +879,9 @@ export function discoverWorkflowFiles(
  * @returns Array of discovered workflows
  */
 async function importWorkflows(
-  files: string[],
-): Promise<Workflow<unknown, unknown, unknown>[]> {
-  const workflows: Workflow<unknown, unknown, unknown>[] = [];
+  files: Array<string>,
+): Promise<Array<Workflow<unknown, unknown, unknown>>> {
+  const workflows: Array<Workflow<unknown, unknown, unknown>> = [];
 
   for (const file of files) {
     // import the module
@@ -921,12 +921,12 @@ async function importWorkflows(
  * @returns Files and workflows
  */
 async function discoverWorkflowsInDirs(
-  dirs: string[],
+  dirs: Array<string>,
   baseDir: string,
-  ignorePatterns: string[] = [],
+  ignorePatterns: Array<string> = [],
 ): Promise<{
-  files: string[];
-  workflows: Workflow<unknown, unknown, unknown>[];
+  files: Array<string>;
+  workflows: Array<Workflow<unknown, unknown, unknown>>;
 }> {
   const files = discoverWorkflowFiles(dirs, baseDir, ignorePatterns);
 
@@ -983,7 +983,7 @@ function getClientTemplate(backendChoice: BackendChoice): string {
  * @param backendChoice - The selected backend choice
  * @returns Array of dependency package names to install
  */
-function getDependenciesToInstall(backendChoice: BackendChoice): string[] {
+function getDependenciesToInstall(backendChoice: BackendChoice): Array<string> {
   const dependencies = ["openworkflow"];
 
   if (backendChoice === "postgres" || backendChoice === "both") {
@@ -997,7 +997,7 @@ function getDependenciesToInstall(backendChoice: BackendChoice): string[] {
  * Get the dev dependencies to install.
  * @returns Array of dev dependency package names to install
  */
-function getDevDependenciesToInstall(): string[] {
+function getDevDependenciesToInstall(): Array<string> {
   return ["@openworkflow/cli"];
 }
 

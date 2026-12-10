@@ -56,7 +56,7 @@ export function newPostgresMaxOne(url: string, options?: PostgresOptions) {
  * @param schema - Schema name
  * @returns Migration SQL statements
  */
-export function migrations(schema: string): string[] {
+export function migrations(schema: string): Array<string> {
   assertValidSchemaName(schema);
   const quotedSchema = quoteIdentifier(schema);
 
@@ -358,7 +358,7 @@ export async function migrate(url: string, schema: string) {
     for (;;) {
       if (connectionState.disconnected)
         throw new Error(`Migration connection closed for schema "${schema}"`);
-      const [lock] = await pg<{ acquired: boolean }[]>`
+      const [lock] = await pg<Array<{ acquired: boolean }>>`
         SELECT pg_try_advisory_lock(hashtextextended(${`openworkflow:migrations:${schema}`}, 0)) AS acquired`;
       if (lock?.acquired) break;
       if (performance.now() >= deadline) {
@@ -377,7 +377,7 @@ export async function migrate(url: string, schema: string) {
     // An interrupted concurrent build can leave an index that exists but is invalid.
     // IF NOT EXISTS would skip it and let the migration be recorded as complete.
     // Report invalid indexes for manual resolution; do not drop or rebuild them.
-    const invalidIndexes = await pg<{ name: string }[]>`
+    const invalidIndexes = await pg<Array<{ name: string }>>`
       SELECT c.relname AS name FROM pg_index i
       JOIN pg_class c ON c.oid = i.indexrelid
       JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -422,7 +422,7 @@ async function getMigrationVersion(
   assertValidSchemaName(schema);
 
   // check if migrations table exists
-  const existsRes = await pg.unsafe<{ exists: boolean }[]>(
+  const existsRes = await pg.unsafe<Array<{ exists: boolean }>>(
     `
     SELECT EXISTS (
       SELECT 1
@@ -436,7 +436,7 @@ async function getMigrationVersion(
 
   // get current version
   const quotedSchema = quoteIdentifier(schema);
-  const currentVersionRes = await pg.unsafe<{ version: string | null }[]>(
+  const currentVersionRes = await pg.unsafe<Array<{ version: string | null }>>(
     `SELECT MAX("version") AS "version" FROM ${quotedSchema}."openworkflow_migrations";`,
   );
   return Number(currentVersionRes[0]?.version ?? -1);

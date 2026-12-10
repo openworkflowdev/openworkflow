@@ -68,7 +68,6 @@ export async function prepareWorkflowSchedule<Input, Output, RunInput>(
  * @param id - ID within a backend namespace
  */
 export function validateWorkflowScheduleId(id: string): void {
-  // oxlint-disable-next-line anti-slop/no-runtime-typeof -- Validate untyped JavaScript callers too.
   if (typeof id !== "string" || id.length === 0) {
     throw new Error("A schedule ID must be a nonempty string");
   }
@@ -100,7 +99,6 @@ function parseSchedule(
   currentDate: Date,
 ): CronExpression {
   if (
-    // oxlint-disable-next-line anti-slop/no-runtime-typeof -- Public schedule validation includes JavaScript inputs.
     typeof cron !== "string" ||
     ![5, 6].includes(cron.trim().split(/\s+/).length) ||
     /\bH\b/i.test(cron)
@@ -109,10 +107,7 @@ function parseSchedule(
       "Schedules require five or six cron fields without randomized values",
     );
   }
-  if (
-    // oxlint-disable-next-line anti-slop/no-runtime-typeof -- Public schedule validation includes JavaScript inputs.
-    typeof timezone !== "string"
-  ) {
+  if (typeof timezone !== "string") {
     throw new TypeError("Schedule timezone must be a string");
   }
   // Intl rejects host-dependent "local" and "system" zones.
