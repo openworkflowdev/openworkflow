@@ -75,6 +75,8 @@ npx --yes @openworkflow/cli init --backend postgres --yes
 - [Production Checklist](https://openworkflow.dev/docs/production)
 - [OpenTelemetry](https://openworkflow.dev/docs/opentelemetry)
 - [Custom Backends](https://openworkflow.dev/docs/custom-backends)
+- [openworkflow-drizzle](https://github.com/cliftonc/openworkflow-drizzle) -
+  Community-maintained Drizzle backend for PostgreSQL and SQLite
 
 ## Architecture
 
