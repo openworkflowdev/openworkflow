@@ -75,7 +75,6 @@ npx --yes @openworkflow/cli init --backend postgres --yes
 - [Production Checklist](https://openworkflow.dev/docs/production)
 - [OpenTelemetry](https://openworkflow.dev/docs/opentelemetry)
 - [Custom Backends](https://openworkflow.dev/docs/custom-backends)
-- [openworkflow-drizzle](https://github.com/cliftonc/openworkflow-drizzle) (community maintained)
 
 ## Architecture
 
@@ -88,6 +87,15 @@ for a deep dive into how OpenWorkflow works under the hood.
 Check out
 [examples/](https://github.com/openworkflowdev/openworkflow/tree/main/examples)
 for working examples.
+
+## Community Projects
+
+Community members maintain these projects independently of the OpenWorkflow team.
+
+- [openworkflow-drizzle](https://github.com/cliftonc/openworkflow-drizzle) -
+  Drizzle ORM backend for PostgreSQL and SQLite
+- [openworkflow-graph](https://github.com/cliftonc/openworkflow-graph) -
+  Workflow diagrams generated from TypeScript source code
 
 ## Contributing
 
