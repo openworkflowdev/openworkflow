@@ -46,7 +46,7 @@
     "@trivago/prettier-plugin-sort-imports": "^6.1.0",
     "@tsconfig/node22": "^22",
     "@tsconfig/strictest": "^2.0.9",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "cspell": "^10.7.0",
     "husky": "^9.1.7",
