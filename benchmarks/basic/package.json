@@ -7,7 +7,7 @@
   },
   "dependencies": {
     "openworkflow": "*",
-    "postgres": "^3.4.9"
+    "postgres": "^3.4.11"
   },
   "devDependencies": {
     "tsx": "^4.23.15"
