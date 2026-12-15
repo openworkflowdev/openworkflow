@@ -10,6 +10,6 @@
     "openworkflow": "*"
   },
   "devDependencies": {
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.16"
   }
 }
