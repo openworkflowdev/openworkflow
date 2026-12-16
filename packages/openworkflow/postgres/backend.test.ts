@@ -449,7 +449,7 @@ describe("BackendPostgres step-attempt lease fencing", () => {
           childWorkflowRunNamespaceId: childWorkflowRun.namespaceId,
           childWorkflowRunId: childWorkflowRun.id,
         });
-        mutation = mutationPromise;
+        mutation = mutationPromise.catch(() => null);
 
         await waitForPostgresBackendLock(observerPool, backendConnection.pid);
         await leaseTransfer.unsafe("COMMIT");
@@ -472,7 +472,7 @@ describe("BackendPostgres step-attempt lease fencing", () => {
         if (leaseTransferOpen) {
           await leaseTransfer.unsafe("ROLLBACK");
         }
-        await mutation?.catch(() => null);
+        await mutation;
         leaseTransfer.release();
         await Promise.all([
           backendPool.end(),
