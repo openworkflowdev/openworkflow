@@ -9,7 +9,7 @@
     "zod": "tsx zod.ts"
   },
   "dependencies": {
-    "arktype": "^3.0.6",
+    "arktype": "^3.0.7",
     "openworkflow": "*",
     "postgres": "^3.4.11",
     "valibot": "^1.6.0",
