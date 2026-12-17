@@ -139,6 +139,11 @@ export interface RerunWorkflowRunParams {
 export interface ListWorkflowRunsParams extends PaginationOptions {
   status?: WorkflowRunStatus;
   workflowName?: string;
+  /**
+   * Only runs created with exactly this workflow version. Runs with no version
+   * never match.
+   */
+  version?: string;
 }
 
 export interface ClaimWorkflowRunParams {

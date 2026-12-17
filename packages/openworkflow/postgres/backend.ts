@@ -669,6 +669,10 @@ export class BackendPostgres implements Backend {
       conditions.push(this.pg`"workflow_name" = ${params.workflowName}`);
     }
 
+    if (params.version) {
+      conditions.push(this.pg`"version" = ${params.version}`);
+    }
+
     if (cursor) {
       const op = after ? this.pg`<` : this.pg`>`;
       conditions.push(

@@ -1132,6 +1132,10 @@ export class BackendSqlite implements Backend {
       conditions.push(`"workflow_name" = ?`);
       values.push(params.workflowName);
     }
+    if (params.version) {
+      conditions.push(`"version" = ?`);
+      values.push(params.version);
+    }
 
     if (cursor) {
       const op = before ? ">" : "<";
