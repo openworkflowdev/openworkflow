@@ -955,6 +955,78 @@ export function testBackend(options: TestBackendOptions): void {
 
         await teardown(backend);
       });
+
+      test("filters workflow runs by version", async () => {
+        const backend = await setup();
+
+        const v1 = await createVersionedWorkflowRun(backend, "order", "v1");
+        await createVersionedWorkflowRun(backend, "order", "v2");
+        await createVersionedWorkflowRun(backend, "order", null);
+
+        const filtered = await backend.listWorkflowRuns({ version: "v1" });
+
+        expect(filtered.data.map((r: WorkflowRun) => r.id)).toEqual([v1.id]);
+
+        const missing = await backend.listWorkflowRuns({ version: "v3" });
+
+        expect(missing.data).toHaveLength(0);
+
+        await teardown(backend);
+      });
+
+      test("combines workflow name and version filters", async () => {
+        const backend = await setup();
+
+        const target = await createVersionedWorkflowRun(backend, "order", "v1");
+        await createVersionedWorkflowRun(backend, "email", "v1");
+        await createVersionedWorkflowRun(backend, "order", "v2");
+
+        const filtered = await backend.listWorkflowRuns({
+          workflowName: "order",
+          version: "v1",
+        });
+
+        expect(filtered.data.map((r: WorkflowRun) => r.id)).toEqual([
+          target.id,
+        ]);
+
+        await teardown(backend);
+      });
+
+      test("paginates workflow runs with a version filter", async () => {
+        const backend = await setup();
+
+        const v1Runs: Array<WorkflowRun> = [];
+        for (let i = 0; i < 3; i++) {
+          v1Runs.push(await createVersionedWorkflowRun(backend, "order", "v1"));
+          await createVersionedWorkflowRun(backend, "order", "v2");
+          await sleep(10); // ensure timestamp difference
+        }
+
+        const page1 = await backend.listWorkflowRuns({
+          version: "v1",
+          limit: 2,
+        });
+
+        expect(page1.data.map((r: WorkflowRun) => r.id)).toEqual([
+          v1Runs[2]?.id,
+          v1Runs[1]?.id,
+        ]);
+        expect(page1.pagination.next).not.toBeNull();
+
+        const page2 = await backend.listWorkflowRuns({
+          version: "v1",
+          limit: 2,
+          after: page1.pagination.next!, // oxlint-disable-line typescript/no-non-null-assertion
+        });
+
+        expect(page2.data.map((r: WorkflowRun) => r.id)).toEqual([
+          v1Runs[0]?.id,
+        ]);
+        expect(page2.pagination.next).toBeNull();
+
+        await teardown(backend);
+      });
     });
 
     describe("countWorkflowRuns()", () => {
@@ -3061,6 +3133,32 @@ async function createPendingWorkflowRun(b: Backend) {
   return await b.createWorkflowRun({
     workflowName: randomUUID(),
     version: null,
+    idempotencyKey: null,
+    input: null,
+    config: {},
+    context: null,
+    parentStepAttemptNamespaceId: null,
+    parentStepAttemptId: null,
+    availableAt: null,
+    deadlineAt: null,
+  });
+}
+
+/**
+ * Create a pending workflow run with a given name and version for tests.
+ * @param b - Backend
+ * @param workflowName - Workflow name
+ * @param version - Workflow version, or null for an unversioned run
+ * @returns Created workflow run
+ */
+async function createVersionedWorkflowRun(
+  b: Backend,
+  workflowName: string,
+  version: string | null,
+) {
+  return await b.createWorkflowRun({
+    workflowName,
+    version,
     idempotencyKey: null,
     input: null,
     config: {},
