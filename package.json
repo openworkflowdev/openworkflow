@@ -61,7 +61,7 @@
     "tsrs": "^7.1.0",
     "tsx": "^4.23.16",
     "turbo": "^2.11.17",
-    "typescript": "^6.0.3",
+    "typescript": "^7.1.2",
     "vitest": "^5.0.0"
   },
   "packageManager": "npm@11.8.0",
