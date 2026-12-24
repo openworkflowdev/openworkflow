@@ -1587,6 +1587,74 @@ describe("Worker", () => {
       expect(updated?.availableAt).not.toBeNull();
     });
 
+    test("worker logs a warning when a run's version is not registered", async () => {
+      const backend = await createTestBackend();
+      const logger = createTestLogger();
+      const client = new OpenWorkflow({ backend, logger });
+
+      client.defineWorkflow(
+        { name: "version-warn", version: "v1" },
+        () => "v1-result",
+      );
+
+      const worker = client.newWorker();
+
+      const workflowRun = await backend.createWorkflowRun({
+        workflowName: "version-warn",
+        version: "v2",
+        idempotencyKey: null,
+        config: {},
+        context: null,
+        input: null,
+        parentStepAttemptNamespaceId: null,
+        parentStepAttemptId: null,
+        availableAt: null,
+        deadlineAt: null,
+      });
+
+      await worker.tick();
+
+      expect(logger.warn).toHaveBeenCalledTimes(1);
+      expect(logger.warn).toHaveBeenCalledWith(
+        `Workflow "version-warn" (version: v2) is not registered on this worker; workflow run ${workflowRun.id} will be retried`,
+      );
+    });
+
+    test("worker still reschedules an unregistered run when the logger throws", async () => {
+      const backend = await createTestBackend();
+      const logger = createTestLogger();
+      logger.warn.mockImplementation(() => {
+        throw new Error("logger boom");
+      });
+      const client = new OpenWorkflow({ backend, logger });
+
+      const worker = client.newWorker();
+
+      const workflowRun = await backend.createWorkflowRun({
+        workflowName: "unregistered-logger-throws",
+        version: null,
+        idempotencyKey: null,
+        config: {},
+        context: null,
+        input: null,
+        parentStepAttemptNamespaceId: null,
+        parentStepAttemptId: null,
+        availableAt: null,
+        deadlineAt: null,
+      });
+
+      await worker.tick();
+
+      const updated = await backend.getWorkflowRun({
+        workflowRunId: workflowRun.id,
+      });
+
+      expect(updated?.status).toBe("pending");
+      expect(updated?.error).toEqual({
+        message: 'Workflow "unregistered-logger-throws" is not registered',
+      });
+    });
+
     test("unversioned workflow does not match versioned run", async () => {
       const backend = await createTestBackend();
       const client = new OpenWorkflow({ backend });

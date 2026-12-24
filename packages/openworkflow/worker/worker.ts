@@ -256,12 +256,15 @@ export class Worker {
       const versionStr = workflowRun.version
         ? ` (version: ${workflowRun.version})`
         : "";
+      const message = `Workflow "${workflowRun.workflowName}"${versionStr} is not registered`;
+      logWarn(
+        this.logger,
+        `${message} on this worker; workflow run ${workflowRun.id} will be retried`,
+      );
       await this.backend.failWorkflowRun({
         workflowRunId: workflowRun.id,
         workerId,
-        error: {
-          message: `Workflow "${workflowRun.workflowName}"${versionStr} is not registered`,
-        },
+        error: { message },
         retryPolicy: MISSING_DEFINITION_RETRY_POLICY,
         attempts: workflowRun.attempts,
         deadlineAt: workflowRun.deadlineAt,
@@ -404,6 +407,19 @@ class WorkflowExecution {
 function logError(logger: Logger, ...args: Parameters<Logger["error"]>): void {
   try {
     logger.error(...args);
+  } catch {
+    // a failing logger must not take down the worker
+  }
+}
+
+/**
+ * Log a warning without letting a failing logger stop the worker loop.
+ * @param logger - Logger to write to
+ * @param args - Arguments for `logger.warn`
+ */
+function logWarn(logger: Logger, ...args: Parameters<Logger["warn"]>): void {
+  try {
+    logger.warn(...args);
   } catch {
     // a failing logger must not take down the worker
   }
