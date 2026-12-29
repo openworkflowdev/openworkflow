@@ -85,6 +85,59 @@ describe("StepHistory", () => {
       expect(history.findCached("b")).toBeUndefined();
     });
 
+    test("findFailedAttempt returns the latest failed attempt", () => {
+      const firstFailed = createMockStepAttempt({
+        id: "failed-1",
+        stepName: "a",
+        stepIndex: 0,
+        status: "failed",
+      });
+      const secondFailed = createMockStepAttempt({
+        id: "failed-2",
+        stepName: "a",
+        stepIndex: 0,
+        status: "failed",
+      });
+      const history = new StepHistory({
+        attempts: [firstFailed, secondFailed],
+      });
+
+      expect(history.findFailedAttempt("a")).toBe(secondFailed);
+      expect(history.findFailedAttempt("missing")).toBeUndefined();
+    });
+
+    test("hasAttemptAfter detects a later step index", () => {
+      const failed = createMockStepAttempt({
+        id: "failed",
+        stepName: "risky",
+        stepIndex: 0,
+        status: "failed",
+      });
+      const fallback = createMockStepAttempt({
+        id: "fallback",
+        stepName: "fallback",
+        stepIndex: 1,
+        status: "completed",
+      });
+      const earlier = createMockStepAttempt({
+        id: "earlier",
+        stepName: "earlier",
+        stepIndex: 0,
+        status: "completed",
+      });
+
+      expect(
+        new StepHistory({ attempts: [failed, fallback] }).hasAttemptAfter(
+          failed,
+        ),
+      ).toBe(true);
+      expect(
+        new StepHistory({ attempts: [earlier, failed] }).hasAttemptAfter(
+          failed,
+        ),
+      ).toBe(false);
+    });
+
     test("findTerminallyFailedWorkflow requires linked child ids", () => {
       const unlinked = createMockStepAttempt({
         stepName: "a",

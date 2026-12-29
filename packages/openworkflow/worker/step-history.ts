@@ -181,6 +181,7 @@ export interface StepHistoryOptions {
  * directly.
  */
 export class StepHistory {
+  private readonly attempts: ReadonlyArray<StepAttempt>;
   private readonly cache: Map<string, StepAttempt>;
   private readonly failedCountsByStepName: Map<string, number>;
   private readonly failedByStepName: Map<string, StepAttempt>;
@@ -193,6 +194,7 @@ export class StepHistory {
   private stepCount: number;
 
   constructor(options: Readonly<StepHistoryOptions>) {
+    this.attempts = options.attempts;
     this.stepLimit = Math.max(1, options.stepLimit ?? WORKFLOW_STEP_LIMIT);
     this.stepCount = options.attempts.length;
     this.persistedStepIndices = new Map(options.stepIndices);
@@ -262,6 +264,33 @@ export class StepHistory {
 
   findRunning(stepName: string): StepAttempt | undefined {
     return this.runningByStepName.get(stepName);
+  }
+
+  /**
+   * Find the most recent failed attempt for a step.
+   * @param stepName - Resolved step name
+   * @returns Latest failed attempt, or undefined
+   */
+  findFailedAttempt(stepName: string): StepAttempt | undefined {
+    return this.failedByStepName.get(stepName);
+  }
+
+  /**
+   * Determine whether the workflow recorded a subsequent step attempt after
+   * the given attempt. A later step index means execution continued past the
+   * attempt instead of retrying it as the last encountered step.
+   * @param attempt - Persisted step attempt
+   * @returns True when another attempt has a greater step index
+   */
+  hasAttemptAfter(attempt: Readonly<StepAttempt>): boolean {
+    const stepIndex = attempt.stepIndex;
+    if (stepIndex === null) return false;
+    return this.attempts.some(
+      (other) =>
+        other.id !== attempt.id &&
+        other.stepIndex !== null &&
+        other.stepIndex > stepIndex,
+    );
   }
 
   /**
