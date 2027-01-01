@@ -57,7 +57,7 @@
     "prettier": "^3.10.3",
     "prettier-plugin-packagejson": "^3.1.0",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "squawk-cli": "2.75.0",
+    "squawk-cli": "2.77.0",
     "tsrs": "^7.1.0",
     "tsx": "^4.23.18",
     "turbo": "^2.11.18",
