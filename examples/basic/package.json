@@ -10,6 +10,6 @@
     "postgres": "^3.4.12"
   },
   "devDependencies": {
-    "tsx": "^4.23.16"
+    "tsx": "^4.23.18"
   }
 }
