@@ -20,7 +20,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
+    "@base-ui/react": "^1.10.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@monaco-editor/react": "^4.7.0",
     "@openworkflow/cli": "^0.6.0",
