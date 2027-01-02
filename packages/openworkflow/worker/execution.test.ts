@@ -323,6 +323,50 @@ describe("StepExecutor", () => {
     expect(result).toBe(15);
   });
 
+  test("does not re-run a caught failed step after replaying past a sleep", async () => {
+    const backend = await createTestBackend();
+    const client = new OpenWorkflow({ backend });
+
+    let riskyCalls = 0;
+    let fallbackCalls = 0;
+    const workflow = client.defineWorkflow(
+      { name: `caught-step-replay-${randomUUID()}` },
+      async ({ step }) => {
+        let outcome = "succeeded";
+        try {
+          await step.run({ name: "risky-operation" }, () => {
+            riskyCalls += 1;
+            if (riskyCalls === 1) throw new Error("down");
+            return "ok";
+          });
+        } catch {
+          outcome = "caught";
+          await step.run({ name: "fallback" }, () => {
+            fallbackCalls += 1;
+            return "fallback";
+          });
+        }
+        await step.sleep("later", "10ms");
+        return outcome;
+      },
+    );
+
+    const handle = await workflow.run();
+    const worker = client.newWorker();
+
+    await worker.tick();
+    const parked = await waitForParkedWorkflowRun(
+      backend,
+      handle.workflowRun.id,
+    );
+    await sleepUntilAfter(parked.availableAt);
+    await worker.tick();
+
+    await expect(handle.result()).resolves.toBe("caught");
+    expect(riskyCalls).toBe(1);
+    expect(fallbackCalls).toBe(1);
+  });
+
   test("auto-indexes duplicate sleep names", async () => {
     const backend = await createTestBackend();
     const client = new OpenWorkflow({ backend });

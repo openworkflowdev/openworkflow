@@ -201,6 +201,33 @@ function hasErrorMessage(value: JsonValue): value is { message: string } {
 }
 
 /**
+ * Check whether a persisted step error matches the workflow run error that
+ * triggered the current retry pass. Field-wise comparison avoids JSON key
+ * ordering differences between storage backends.
+ * @param stepError - Persisted error from a failed step attempt
+ * @param runError - Error stored on the workflow run
+ * @returns True when both payloads describe the same failure
+ */
+function serializedErrorsMatch(
+  stepError: JsonValue | null,
+  runError: Readonly<SerializedError> | null,
+): boolean {
+  if (
+    stepError === null ||
+    runError === null ||
+    typeof stepError !== "object" ||
+    Array.isArray(stepError)
+  ) {
+    return false;
+  }
+  return (
+    stepError["message"] === runError.message &&
+    stepError["name"] === runError.name &&
+    stepError["stack"] === runError.stack
+  );
+}
+
+/**
  * Resolve a partial step retry policy by merging it with step defaults.
  * @param partial - Optional partial retry policy
  * @returns Fully resolved step retry policy
@@ -373,6 +400,7 @@ export interface StepExecutorOptions {
   workerId: string;
   history: StepHistory;
   executionFence: ExecutionFenceController;
+  lastRunError: SerializedError | null;
 }
 
 interface RunWorkflowStepRequest<
@@ -396,6 +424,7 @@ class StepExecutor implements StepApi {
   private readonly workerId: string;
   private readonly history: StepHistory;
   private readonly executionFence: ExecutionFenceController;
+  private readonly lastRunError: SerializedError | null;
 
   constructor(options: Readonly<StepExecutorOptions>) {
     this.backend = options.backend;
@@ -404,6 +433,7 @@ class StepExecutor implements StepApi {
     this.workerId = options.workerId;
     this.history = options.history;
     this.executionFence = options.executionFence;
+    this.lastRunError = options.lastRunError;
   }
 
   private assertExecutionActive(): void {
@@ -472,6 +502,28 @@ class StepExecutor implements StepApi {
     if (existingAttempt) {
       // safety: this output belongs to the current typed workflow or step; output types must stay compatible across replays.
       return existingAttempt.output as Output;
+    }
+
+    // A failed attempt followed by later steps was already surfaced to the
+    // workflow and handled (for example, caught for fallback logic). Re-throw
+    // it on replay instead of executing the step again, unless this pass is
+    // specifically retrying that failure.
+    const failedAttempt = this.history.findFailedAttempt(stepName);
+    if (
+      failedAttempt &&
+      this.history.hasAttemptAfter(failedAttempt) &&
+      !serializedErrorsMatch(failedAttempt.error, this.lastRunError)
+    ) {
+      const serializedFailedError = failedAttempt.error;
+      const failedError = hasErrorMessage(serializedFailedError)
+        ? deserializeError(serializedFailedError)
+        : new Error(`Step "${stepName}" previously failed`);
+      throw new StepError({
+        stepName,
+        stepFailedAttempts: this.history.failedAttemptCount(stepName),
+        retryPolicy: resolveStepRetryPolicy(retryPolicyOverride),
+        error: failedError,
+      });
     }
 
     const attempt = await this.createNewStepAttempt(stepName, "function", null);
@@ -1196,6 +1248,7 @@ async function executeWorkflowAttempt(
       workerId,
       history,
       executionFence,
+      lastRunError: workflowRun.error,
     });
 
     const run = Object.freeze({
